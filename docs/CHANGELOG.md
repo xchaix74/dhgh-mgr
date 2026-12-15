@@ -276,3 +276,21 @@
 - BUG-01 report sort string DD/MM/YYYY wrong chronology. BUG-02 DH JWT cache single global wrong for multi-account. BUG-03 comments cut silently above 100. BUG-04 manifest push legacy token only. BUG-05 dead manifest functions. BUG-06 dead args. BUG-07 wrapper drops --label / --search. BUG-08 template keys not read. BUG-09 health first account only. BUG-10 template no llm block. BUG-11 collect_all swallows repo errors. BUG-12 status key collides when body empty.
 - docs/PLAN-110-120-120N.md added, 138 lines. Era 110-120 = v1.1.1 bugfix only, no new features. Era 120 = v1.2.0 Recompose + Overview LLM if README over 25000 + Web API REST, each needs owner decision before code. Era 120-N = ideas only, NOT committed.
 - No code changed in this docs round. Bugs stay OPEN until fixed + tested + committed one by one.
+
+## 15/12/2026 - v1.1.1 Era 111 Complete: BUG-01 to BUG-12 ALL FIXED + Tested + Committed
+- BUG-01 report sort uses parsed datetime, not DD/MM/YYYY string sort. Code 5a7bc7a, docs ef8c810.
+- BUG-02 DH JWT cache is dict keyed by username, not one global token. Code 2fe1cd9, docs d22a968.
+- BUG-03 GH + DH comment pagination, 250 comments 3 pages, was 1 page only above 100 cut. GH 19b364c, DH 8dd021f, docs b17a724.
+- BUG-04 manifest push --account C--B--A, pick account, else first in block, else legacy. Code 1b2a3c2, docs f24ca53.
+- BUG-05 dead manifest functions build_manifest_with_llm, check_llm_gate, overview_for_push deleted, 111 lines removed. Code e75727b, docs a2e4911.
+- BUG-06 fetch --all + report --format deleted, list --label wired to GH repo topics. Code 6f4fe1e, docs 74ab47d.
+- BUG-07 wrapper passes --label / --search to list and fetch, not to report. Code 28c27d9, docs e5a18a9.
+- BUG-08 template dead keys tarik, output.format/susun_ikut/nama_fail/simpan_ayat_asal, cli.* deleted, version 1.1.1. Template ee79ae1, example 0308129, docs fb38a75.
+- BUG-09 health Check 4 loops all accounts, remove break after first account. Code 60ba75c, docs 7dc35d2.
+- BUG-10 template + example llm block added: model qwen2.5:7b, candidates qwen2.5:7b + hermes3:8b + qwen2.5:3b, winner highest score 100 - bytes + 10 capital + 5 period. Template ee79ae1, example 0308129, docs fb38a75.
+- BUG-11 collect_all prints GH/DH ERROR per repo + Failed repos summary, no longer silent. Code b7fb4f9, docs f24ca53.
+- BUG-12 status set --body required, empty body rejected, no key collision. Code 48ca83a, docs cb2985e.
+- Owner decisions kept: BUG-04 C--B--A, BUG-06 follow nota, BUG-12 follow nota Option A, template version 111 = 1.1.1, real config candidates qwen2.5:7b + hermes3:8b + qwen2.5:3b.
+- Scoring truth: code picks manifest winner by byte-length score, NOT keyword matrix. Keyword matrix is NOT in code. If owner wants keyword matrix, open as new bug, not part of Era 111.
+- Real config.yaml NOT touched by any bugfix. Untracked backup zip gh-dh-issues-backup-20261215_141715.zip remains in repo folder, not committed.
+- Next pending: bump image tag to 1.1.1, rebuild Docker 1.1.1, push DH 1.1.1. Then tag v1.1.1 moves only after rebuild + push verified.
