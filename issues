@@ -10,15 +10,15 @@ mkdir -p "$ROOT/output"
 # Account commands need write access to config.yaml, so they use rw mount.
 # list / fetch / report keep ro mount, they never write config.yaml.
 if [ "$1" = "health" ] || [ "$1" = "status" ]; then
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" gh-dh-issues:1.0.0 "$@"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" gh-dh-issues:1.1.0 "$@"
   exit $?
 fi
 if [ "$1" = "account" ]; then
   if [ "$2" = "add" ]; then
     # -i -t so getpass prompt works when --token is omitted
-    docker run --rm -it -v "$ROOT/config.yaml:/app/config.yaml" gh-dh-issues:1.0.0 "$@"
+    docker run --rm -it -v "$ROOT/config.yaml:/app/config.yaml" gh-dh-issues:1.1.0 "$@"
   else
-    docker run --rm -v "$ROOT/config.yaml:/app/config.yaml" gh-dh-issues:1.0.0 "$@"
+    docker run --rm -v "$ROOT/config.yaml:/app/config.yaml" gh-dh-issues:1.1.0 "$@"
   fi
   exit $?
 fi
@@ -44,7 +44,7 @@ while [ $# -gt 0 ]; do
 done
 echo "issues: cmd=$CMD source=$SOURCE month=$MONTH year=$YEAR repo=$REPO account=$ACCOUNT tz=$TZ"
 if [ "$CMD" = "list" ]; then
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" gh-dh-issues:1.0.0 list -s "$SOURCE" --tz "$TZ" -a "$ACCOUNT"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" gh-dh-issues:1.1.0 list -s "$SOURCE" --tz "$TZ" -a "$ACCOUNT"
 else
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" gh-dh-issues:1.0.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" gh-dh-issues:1.1.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT"
 fi

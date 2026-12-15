@@ -76,3 +76,27 @@ Collect GH and Docker Hub user feedback into one numbered report for an AI team,
 ## License
 
 GFGF at 2GF - I got free, I give free. See LICENSE.
+
+## 15/12/2026 - Rule: config.yaml Never Baked Into Docker Image
+- Rule: config.yaml with GH/DH tokens must NEVER be COPY into Dockerfile image. Token leak to DH public image if COPY succeeds.
+- .dockerignore MUST keep config.yaml excluded. Do NOT remove config.yaml from .dockerignore to fix build.
+- Dockerfile MUST NOT contain COPY config.yaml /app/config.yaml. Fix pending for v1.1.0: remove that line.
+- Runtime only: ./issues wrapper mounts config.yaml at runtime via -v "$ROOT/config.yaml:/app/config.yaml:ro" for list/fetch/health/status, rw for account add.
+- Build failure 15/12/2026 14:35 MYT: ./scripts/dev.sh install for 1.1.0 FAILED at step 5/6 COPY config.yaml, error "/config.yaml: not found", because .dockerignore correctly hid config.yaml from build context.
+- Related pending: ./issues wrapper still pins image gh-dh-issues:1.0.0 in 5 docker run places, not bumped to 1.1.0 yet. Bump after Dockerfile fix, separate step.
+
+
+## 15/12/2026 - Dockerfile Fixed, COPY config.yaml Removed
+- Fixed 15/12/2026 14:50 MYT: removed COPY config.yaml /app/config.yaml from Dockerfile. Dockerfile now only COPY requirements.txt + COPY app.
+- Rule stands: config.yaml never baked into image, .dockerignore keeps config.yaml excluded, runtime mount only via ./issues wrapper.
+- Next pending: ./issues wrapper still pins gh-dh-issues:1.0.0 in 5 places, bump to 1.1.0 next, separate step. Rebuild 1.1.0 after that.
+
+## 15/12/2026 - issues Wrapper Bump 1.0.0 to 1.1.0
+- Fixed 15/12/2026 14:55 MYT: ./issues wrapper, 5 docker run places bumped from gh-dh-issues:1.0.0 to gh-dh-issues:1.1.0.
+- Places: health/status, account add rw, account other, list, fetch/report. Manifest branch unchanged, still host python3 -m app.cli, no Docker image pin.
+- Next: rebuild Docker 1.1.0 with fixed Dockerfile, then commit Dockerfile + issues + notes, then push DH 1.1.0.
+
+## 15/12/2026 - Build 1.1.0 PASS After Dockerfile Fix
+- Built 15/12/2026 15:05 MYT: ./scripts/dev.sh install, IMAGE gh-dh-issues:1.1.0, BUILD DONE 5/5 steps, no COPY config.yaml error.
+- Test CLI: LIST OK GH 12 repos DH 13 repos, ACCOUNT LIST OK token length only GH 40 DH 36, HEALTH OK STATUS HEALTHY GH 12 DH 13.
+- Image tags local: gh-dh-issues:1.1.0 + gh-dh-issues:latest. DH push pending, GH push + tag 1.1.0 pending.

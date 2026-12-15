@@ -159,3 +159,28 @@
 - Decision: keep Supa-AI for long overview / BM chat only, not for short description. Candidates now 3: qwen2.5:7b, hermes3:8b, qwen2.5:3b.
 - Manifest push: GH PATCH 200, GH TOPICS 200, DH PATCH 200. Overview 1-to-1 README 2512 bytes max 25000. DH category still manual: Developer Tools.
 - Wrapper ./issues: manifest branch added, pass through to app.cli, no longer falls back to fetch.
+
+## 15/12/2026 14:35:00 MYT (Tuesday) - Build 1.1.0 FAILED, COPY config.yaml vs .dockerignore Conflict
+- Build: ./scripts/dev.sh install, IMAGE gh-dh-issues:1.1.0, FAILED at step 5/6 COPY config.yaml /app/config.yaml, error "/config.yaml: not found".
+- Root cause: config.yaml EXISTS on host (1056 bytes), but .dockerignore excludes config.yaml, so Docker build context does not see it.
+- .dockerignore is CORRECT: it must exclude config.yaml so GH/DH tokens are never baked into DH public image.
+- Dockerfile is WRONG: line COPY config.yaml /app/config.yaml is dangerous, if it succeeded token would leak into DH image. Fix pending: remove COPY config.yaml line from Dockerfile, rely on runtime volume mount only.
+- Wrapper ./issues already mounts config.yaml at runtime: -v "$ROOT/config.yaml:/app/config.yaml:ro" for list/fetch/health/status, rw for account add. So removing COPY line does not break runtime.
+- Separate finding, NOT fixed yet: ./issues wrapper still pins image gh-dh-issues:1.0.0 in 5 docker run places, not bumped to 1.1.0. Bump pending after Dockerfile fix.
+- Decision: do NOT remove config.yaml from .dockerignore. Do NOT fix Dockerfile and issues tag in same step. Notes first, fix after.
+
+## 15/12/2026 14:50:00 MYT (Tuesday) - Dockerfile Fixed, COPY config.yaml Removed
+- Fix: removed line COPY config.yaml /app/config.yaml from Dockerfile. Dockerfile now only COPY requirements.txt + COPY app.
+- Reason: .dockerignore correctly excludes config.yaml, COPY line caused build 1.1.0 FAILED and would leak GH/DH tokens into DH public image if it succeeded.
+- Runtime unchanged: ./issues wrapper still mounts config.yaml via -v "$ROOT/config.yaml:/app/config.yaml:ro" / rw for account.
+- Next pending: ./issues wrapper still pins gh-dh-issues:1.0.0 in 5 places, bump to 1.1.0 next, separate step. Rebuild 1.1.0 after that.
+
+## 15/12/2026 14:55:00 MYT (Tuesday) - issues Wrapper Bump 1.0.0 to 1.1.0
+- Fix: ./issues wrapper, 5 docker run places bumped from gh-dh-issues:1.0.0 to gh-dh-issues:1.1.0.
+- Places: health/status, account add rw, account other, list, fetch/report. Manifest branch unchanged, still host python3 -m app.cli, no Docker image pin.
+- Next: rebuild Docker 1.1.0 with fixed Dockerfile, then commit Dockerfile + issues + notes, then push DH 1.1.0.
+
+## 15/12/2026 15:05:00 MYT (Tuesday) - Build 1.1.0 PASS After Dockerfile Fix
+- Build: ./scripts/dev.sh install, IMAGE gh-dh-issues:1.1.0, BUILD DONE 5/5 steps, no COPY config.yaml error.
+- Test CLI: LIST OK GH 12 repos DH 13 repos, ACCOUNT LIST OK token length only GH 40 DH 36, HEALTH OK STATUS HEALTHY GH 12 DH 13.
+- Image tags local: gh-dh-issues:1.1.0 + gh-dh-issues:latest. DH push pending, GH push + tag 1.1.0 pending.
