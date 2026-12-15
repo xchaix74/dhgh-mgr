@@ -7,10 +7,11 @@
 #   2. Replace every EXAMPLE value below with your own real username and token.
 #   3. NEVER commit config.yaml. It is in .gitignore.
 #   4. This example file is safe to commit. All tokens here are fake.
+# Keys listed here are the ONLY keys code reads. Do not add other keys, code ignores them.
 
 project:
   name: gh-dh-issues
-  version: 1.0.0
+  version: 1.1.1
 
 user:
   github_username: example-user
@@ -21,12 +22,6 @@ github:
   # FAKE token example. Format only. Replace with your real GitHub token.
   token: ghp_ExampleMockupToken1234567890abcdefghij
   api_base: https://api.github.com
-  tarik:
-    issues_open: true
-    issues_closed: true
-    issue_comments: true
-    pr_comments: true
-    discussions: false
   max_repo: 100
   max_issue_per_repo: 100
 
@@ -35,23 +30,11 @@ dockerhub:
   # FAKE token example. Format only. Replace with your real Docker Hub token.
   token: dckr_pat_ExampleMockupToken1234567890abcdefghij
   api_base: https://hub.docker.com/v2
-  tarik:
-    repo_comments: true
-    stars: true
-    pulls: true
   max_repo: 100
 
 output:
   folder: output
-  format: md
-  susun_ikut: account-source-repo-datetime
-  nama_fail: feedback-YYYYMMDD-HHMMSS.md
-  simpan_ayat_asal: true
   nombor_mula: 1
-
-cli:
-  default_source: all
-  default_command: fetch
 
 # Multi-account example. This is how 2 accounts look.
 # Account 1 = main account. Account 2 = second account.
@@ -67,3 +50,20 @@ accounts:
       token: dckr_pat_ExampleMockupToken1234567890abcdefghij
     - name: example-second
       token: dckr_pat_ExampleSecondMockupToken0987654321zyxwvutsrq
+
+# LLM settings for manifest build. Manifest build hands README to LLM to make frontpage.json.
+# Method is still new: v1.1.0 introduced it with regex, v1.1.1 uses LLM version, no regex fallback.
+# 3 candidates run, one result each. Winner = highest score: 100 - bytes + 10 capital first letter + 5 ends with period.
+# If llm block is missing, build defaults to qwen2.5:7b only.
+# max_retries is kept for compat, multi does not retry per model.
+llm:
+  enabled: true
+  base_url: http://localhost:11434/v1
+  model: qwen2.5:7b
+  candidates:
+    - qwen2.5:7b
+    - hermes3:8b
+    - qwen2.5:3b
+  timeout_seconds: 120
+  max_retries: 3
+  temperature: 0.2
