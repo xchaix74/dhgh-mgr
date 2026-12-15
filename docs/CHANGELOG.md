@@ -142,3 +142,10 @@
 - git remote add origin https://github.com/xchaix74/gh-dh-issues.git
 - git push -u origin main PASS, 28 objects, new branch main -> main.
 - Verified: git remote -v shows origin, git log shows c1576a3 on origin/main.
+
+## 15/12/2026 11:10:00 MYT (Tuesday) - Push DH PASS, v1.0.0 DONE
+- docker tag gh-dh-issues:1.0.0 to xchaix74/gh-dh-issues:1.0.0 and :latest.
+- docker push :1.0.0 PASS, digest sha256:21a71f90b4c9a5bca300321422066ec5a6216a62c527758ad732e0c468cc804e.
+- docker push :latest PASS, same digest.
+- Verified: docker pull xchaix74/gh-dh-issues:1.0.0, Status Image is up to date.
+- GH + DH both DONE. Project v1.0.0 closed.
