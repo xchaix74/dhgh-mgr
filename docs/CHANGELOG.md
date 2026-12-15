@@ -256,3 +256,8 @@
 - README: added v1.1.0 Dedup, Status, Export, Search. Commands added fetch --label / --search, list --search, status list / set.
 - README Docker Hub image changed 1.0.0 to 1.1.0.
 - Reason: DH overview still showed old 1.0.0 README. Next: manifest build + push.
+
+## 15/12/2026 17:25:00 MYT (Tuesday) - Manifest Build + Push 1.1.0 Overview DONE
+- Manifest build PICKED qwen2.5:7b 67 bytes. Dry-run Overview 3467 bytes, VALIDATION OK.
+- Manifest push: GH PATCH 200, GH TOPICS 200, DH PATCH 200. DONE.
+- GH + DH now show README 1.1.0 overview with Dedup + Status + Export + Search.

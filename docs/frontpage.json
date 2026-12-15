@@ -2,16 +2,16 @@
   "project": "gh-dh-issues",
   "shared": {
     "name": "gh-dh-issues",
-    "description": "CLI collects GH and Docker Hub feedback into a sorted, numbered report for an AI team.",
+    "description": "cli tool fetching gh and docker hub feedback into a markdown report",
     "homepage": "https://hub.docker.com/r/xchaix74/gh-dh-issues",
     "overview_file": "README.md",
     "topics": [
       "cli",
-      "feedback",
-      "reporting",
+      "gh",
       "docker",
-      "python",
-      "ai"
+      "report",
+      "feedback",
+      "markdown"
     ],
     "license": "GFGF-2GF"
   },

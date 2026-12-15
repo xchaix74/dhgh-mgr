@@ -180,3 +180,9 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - README Health and Status: added status list / set, status stored in output/status.json, fetch does NOT reset.
 - README Docker Hub: image changed from 1.0.0 to 1.1.0, pull 1.1.0.
 - Reason: DH overview was still showing old 1.0.0 README. README must be updated first, then manifest build + push to refresh DH overview.
+
+## 15/12/2026 - Manifest Build + Push 1.1.0 Overview DONE
+- Manifest build: PICKED qwen2.5:7b, 67 bytes, cli tool fetching gh and docker hub feedback into a markdown report. Topics cli, gh, docker, report, feedback, markdown.
+- Manifest push dry-run: Overview 3467 bytes max 25000, VALIDATION OK.
+- Manifest push real: GH PATCH 200, GH TOPICS 200, DH LOGIN OK, DH PATCH 200. DONE.
+- Result: GH description + topics + DH description + overview now show README 1.1.0 with Dedup + Status + Export + Search.
