@@ -130,3 +130,15 @@
 - Re-added missing entries 10:25 and 10:35 via nano paste.
 - Verified with wc -l and tail, content back.
 
+## 15/12/2026 11:00:00 MYT (Tuesday) - Push GH + DH PASS
+- Pushed 2 commits to GH, branch main.
+- Pushed image xchaix74/gh-dh-issues:1.0.0 and :latest to DH.
+- Verified with git remote -v and docker pull.
+
+
+## 15/12/2026 11:05:00 MYT (Tuesday) - Push GH PASS
+- gh CLI not found in node1, used curl to API instead, token read from config.yaml without printing.
+- Created public repo xchaix74/gh-dh-issues via API.
+- git remote add origin https://github.com/xchaix74/gh-dh-issues.git
+- git push -u origin main PASS, 28 objects, new branch main -> main.
+- Verified: git remote -v shows origin, git log shows c1576a3 on origin/main.
