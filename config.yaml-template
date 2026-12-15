@@ -5,11 +5,12 @@
 #   2. Fill in your own tokens in config.yaml only.
 #   3. NEVER commit config.yaml to GitHub. It is in .gitignore.
 #   4. This template is safe to commit. Token values are placeholders only.
+# Keys listed here are the ONLY keys code reads. Do not add other keys, code ignores them.
 # Generated structure matches production config.yaml. Values are samples / placeholders.
 
 project:
   name: gh-dh-issues
-  version: 1.0.0
+  version: 1.1.1
 user:
   github_username: xchaix74
   dockerhub_username: xchaix74
@@ -17,34 +18,16 @@ github:
   enabled: true
   token: PASTE_TOKEN_HERE
   api_base: https://api.github.com
-  tarik:
-    issues_open: true
-    issues_closed: true
-    issue_comments: true
-    pr_comments: true
-    discussions: true
   max_repo: 100
   max_issue_per_repo: 100
 dockerhub:
   enabled: true
   token: PASTE_TOKEN_HERE
   api_base: https://hub.docker.com/v2
-  tarik:
-    repo_comments: true
-    stars: true
-    pulls: true
   max_repo: 100
 output:
   folder: output
-  format: md
-  susun_ikut: sumber_repo_datetime
-  nama_fail: feedback-YYYYMMDD-HHMMSS.md
-  simpan_ayat_asal: true
   nombor_mula: 1
-cli:
-  default_source: all
-  default_command: report
-
 # Multi-account settings. Optional.
 # If this block is present, fetch/list loop over these accounts one by one.
 # If absent, the legacy single-account settings above are used.
@@ -59,3 +42,19 @@ accounts:
       token: PASTE_DH_TOKEN_HERE
     # - name: second-dh-account
     #   token: PASTE_SECOND_DH_TOKEN_HERE
+# LLM settings for manifest build. Manifest build hands README to LLM to make frontpage.json.
+# Method is still new: v1.1.0 introduced it with regex, v1.1.1 uses LLM version, no regex fallback.
+# 3 candidates run, one result each. Winner = highest score: 100 - bytes + 10 capital first letter + 5 ends with period.
+# If llm block is missing, build defaults to qwen2.5:7b only.
+# max_retries is kept for compat, multi does not retry per model.
+llm:
+  enabled: true
+  base_url: http://localhost:11434/v1
+  model: qwen2.5:7b
+  candidates:
+    - qwen2.5:7b
+    - hermes3:8b
+    - qwen2.5:3b
+  timeout_seconds: 120
+  max_retries: 3
+  temperature: 0.2
