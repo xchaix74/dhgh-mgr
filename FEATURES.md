@@ -24,10 +24,10 @@
 
 ### Fetch filters (app/cli.py)
 - --source gh / dh / all, --month, --year, --tz, --repo, --account.
-- --label: substring match on kind field, case-insensitive. Example kinds: issue state=open, issue-comment, dh-comment, dh-repo-info.
+- --label: substring match on kind field, case-insensitive. Example kinds: issue state=open, issue-comment, dh-comment, dh-repo-info. list --label filters GH repos by topics, same substring case-insensitive. Fixed in v1.1.1 BUG-06, commit 6f4fe1e.
 - --search: substring match on title + body, case-insensitive.
 - Wrapper ./issues DOES pass --label / --search to list + fetch. Fixed in v1.1.1 BUG-07, commit 28c27d9. Report does NOT take them, report parser has no those flags.
-- fetch --all is parsed but NOT used. It changes nothing.
+- fetch --all DELETED in v1.1.1 BUG-06, commit 6f4fe1e. Parser errors if passed. Fetch always covers all.
 
 ### Report (app/report.py)
 - Sort: parsed datetime sort by account, then source, then repo, then parsed datetime (parse_dt). Fixed in v1.1.1 BUG-01, commit 5a7bc7a. Was string sort in v1.1.0, DD/MM/YYYY sorted wrong.
@@ -39,7 +39,7 @@
 - JSON: full group data including account, body, count, status, url, also_seen list.
 - CSV: columns nombor, datetime, source, repo, kind, author, title, count, status, url. CSV has NO account column and NO body column. That is code truth, not an omission in docs.
 - Generated line uses MYT: dd/MM/yyyy HH:mm:ss MYT (dddd).
-- report command is an alias of fetch. report --format is parsed but NOT used. Report is always MD + JSON + CSV.
+- report command is an alias of fetch. report --format DELETED in v1.1.1 BUG-06, commit 6f4fe1e. Parser errors if passed. Report is always MD + JSON + CSV.
 
 ### Status (app/status.py + app/cli.py)
 - status list: print all entries sorted by key, repo + status + updated + full key.
@@ -69,7 +69,7 @@
 ### List (app/cli.py)
 - list --source gh/dh/all, --tz, --account.
 - list --search: substring on repo full_name for GH, namespace/name for DH.
-- list --label is parsed but NOT used. List does not filter by label.
+- list --label WIRED in v1.1.1 BUG-06, commit 6f4fe1e. GH repos filtered by topics substring case-insensitive. DH repos have no topics, --label prints NOTE and does not filter DH.
 - GH list line: full_name, updated converted to tz, private flag.
 - DH list line: namespace/name, star_count, pull_count, last_updated converted to tz.
 

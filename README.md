@@ -51,7 +51,7 @@ python -m app.cli fetch --search malay
 python -m app.cli list --search piper
 python -m app.cli report
 
-Notes: fetch --all is parsed but NOT used, it changes nothing. report is an alias of fetch. report --format is parsed but NOT used, report is always MD + JSON + CSV.
+Notes: fetch --all + report --format DELETED in v1.1.1 BUG-06, commit 6f4fe1e, parser errors if passed. list --label filters GH repos by topics. report is an alias of fetch, always MD + JSON + CSV.
 
 ## Config files
 
