@@ -62,7 +62,7 @@ config.yaml-example - Filled mockup, ExampleMockup fake tokens - SAFE TO COMMIT
 Copy example or template to config.yaml, then fill real tokens in config.yaml only.
 
 Config keys code actually reads: user.*, github.enabled/token/api_base/max_repo/max_issue_per_repo, dockerhub.enabled/token/api_base/max_repo, output.folder/nombor_mula, accounts.*.name/token, llm.*.
-Config keys in template/example but NOT read by code: github.tarik / dockerhub.tarik, output.format/susun_ikut/nama_fail/simpan_ayat_asal, cli.*. Setting tarik.pr_comments true does NOT fetch PR comments. Setting tarik.discussions true does NOT fetch discussions. Template has NO llm block, manifest build then defaults to qwen2.5:7b.
+Template/example v1.1.1 BUG-08 + BUG-10, commits ee79ae1 + 0308129: dead keys tarik, output.format/susun_ikut/nama_fail/simpan_ayat_asal, cli.* DELETED, version 1.1.1, llm block ADDED with 3 candidates. Only keys listed in template are read by code.
 
 ## Multi-account
 

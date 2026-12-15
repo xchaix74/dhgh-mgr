@@ -128,10 +128,10 @@
 - project.name/version are NOT read by code for behaviour. Version strings in CLI output are hardcoded 1.1.0 in print lines.
 
 ### Config - keys in template/example but NOT READ by code
-- github.tarik / dockerhub.tarik (issues_open, issues_closed, issue_comments, pr_comments, discussions, repo_comments, stars, pulls). Code never reads tarik. Setting pr_comments true does NOT fetch PR comments. Setting discussions true does NOT fetch discussions.
+- github.tarik / dockerhub.tarik DELETED from template + example in v1.1.1 BUG-08, commits ee79ae1 + 0308129. Code never read tarik. Setting pr_comments true never fetched PR comments.
 - output.format, output.susun_ikut, output.nama_fail, output.simpan_ayat_asal.
 - cli.default_source, cli.default_command.
-- Template has NO llm block. Without llm block, manifest multi defaults to qwen2.5:7b. That is a template gap, not a code default promise.
+- Template HAS llm block since v1.1.1 BUG-10, commits ee79ae1 + 0308129. llm.model qwen2.5:7b, candidates qwen2.5:7b + hermes3:8b + qwen2.5:3b. Without llm block, manifest multi still defaults to qwen2.5:7b only.
 - Template project.version is 1.0.0, stale. Code version is 1.1.0.
 
 ### NOT shipped - do not list as features
