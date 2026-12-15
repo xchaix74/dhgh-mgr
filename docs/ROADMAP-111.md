@@ -30,13 +30,13 @@
 | # | Bug | File | Status | Commit |
 | --- | --- | --- | --- | --- |
 | 5 | BUG-03 comments cut silently above 100, GH + DH | app/gh_client.py, app/dh_client.py | FIXED | 19b364c + 8dd021f |
-| 6 | BUG-11 collect_all swallows repo errors, looks empty | app/cli.py collect_all | OPEN | - |
+| 6 | BUG-11 collect_all swallows repo errors, looks empty | app/cli.py collect_all | FIXED | b7fb4f9 |
 
 ### Batch C - Owner decision BEFORE code, do third
 
 | # | Bug | Decision needed | Status | Commit |
 | --- | --- | --- | --- | --- |
-| 7 | BUG-04 manifest push legacy token only | A legacy only / B first accounts block / C --account flag | OPEN | - |
+| 7 | BUG-04 manifest push legacy token only | C--B--A: --account, else first block, else legacy | FIXED | 1b2a3c2 |
 | 8 | BUG-06 dead args fetch --all, report --format, list --label | A delete + wire list --label / B wire all three | OPEN | - |
 | 9 | BUG-12 status key collides when body empty | A --body required / B interactive pick / C warn only | OPEN | - |
 
