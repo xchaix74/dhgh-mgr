@@ -52,10 +52,16 @@ def list_repos(cfg):
     return {"error": None, "repos": out}
 
 def list_repo_comments(cfg, owner, repo):
+    # BUG-03 fix DH: follow next_url all pages, was ONE page only, comments above 100 were cut silently.
     base = cfg["dockerhub"].get("api_base", "https://hub.docker.com/v2")
     url = base + "/repositories/" + str(owner) + "/" + str(repo) + "/comments/"
-    r = requests.get(url, headers=dh_headers(cfg), params={"page_size": 100}, timeout=30)
-    if r.status_code != 200:
-        return {"error": r.status_code, "body": r.text[:500], "comments": []}
-    data = r.json()
-    return {"error": None, "comments": data.get("results", [])}
+    out = []
+    next_url = url
+    while next_url:
+        r = requests.get(next_url, headers=dh_headers(cfg), params={"page_size": 100}, timeout=30)
+        if r.status_code != 200:
+            return {"error": r.status_code, "body": r.text[:500], "comments": out}
+        data = r.json()
+        out.extend(data.get("results", []))
+        next_url = data.get("next")
+    return {"error": None, "comments": out}
