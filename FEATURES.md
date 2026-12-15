@@ -63,7 +63,7 @@
 - Check 2: every account token present, length only.
 - Check 3: output folder writable, via .health-test write + delete.
 - Check 4: GH and DH API reachable via list_repos, count only.
-- LIMIT: Check 4 only tests the FIRST account per source. Code breaks after first account. Second account API is NOT health-checked.
+- Check 4 tests ALL accounts per source. Fixed in v1.1.1 BUG-09, commit 60ba75c. Was first account only in v1.1.0.
 - Exit 0 HEALTHY, 1 UNHEALTHY. Prints DONE - health OK / FAIL.
 
 ### List (app/cli.py)
