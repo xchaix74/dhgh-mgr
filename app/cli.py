@@ -480,6 +480,20 @@ def cmd_manifest_push(args, cfg):
         fpath = os.path.join(root, fpath)
     src = norm_source(getattr(args, "source", "all"))
     dry = bool(getattr(args, "dry_run", False))
+    def pick_account(block, user_key, token_block):
+        # BUG-04 fix C--B--A: --account picks, else first in accounts block, else legacy.
+        want = str(getattr(args, "account", "") or "").strip().lower()
+        block_list = cfg.get("accounts", {}).get(block, []) or []
+        if block_list:
+            if want:
+                for a in block_list:
+                    if str(a.get("name", "")).lower() == want:
+                        return str(a.get("name", "")), str(a.get("token", ""))
+                print("ERROR: account not found in accounts block: " + str(getattr(args, "account", "")))
+                return None
+            first = block_list[0]
+            return str(first.get("name", "")), str(first.get("token", ""))
+        return str(cfg.get("user", {}).get(user_key, "")), str(cfg.get(token_block, {}).get("token", ""))
     data = manifest.load_manifest(fpath)
     res = manifest.resolve_manifest(data, root)
     errs = manifest.validate_manifest(res)
@@ -500,8 +514,14 @@ def cmd_manifest_push(args, cfg):
         print("DONE - manifest push dry-run OK")
         return 0
     if src in ("GH", "all"):
-        gh_token = str(cfg.get("github", {}).get("token", ""))
-        gh_user = str(cfg.get("user", {}).get("github_username", ""))
+        gh_pick = pick_account("github", "github_username", "github")
+        if gh_pick is None:
+            return 1
+        gh_user, gh_token = gh_pick
+        print("GH account: " + gh_user)
+        if not gh_token:
+            print("ERROR: GH token empty for account " + gh_user)
+            return 1
         repo = res.get("name")
         base = "https://api.github.com/repos/" + gh_user + "/" + repo
         hdr = {"Authorization": "token " + gh_token, "Accept": "application/vnd.github+json", "Content-Type": "application/json"}
@@ -519,8 +539,14 @@ def cmd_manifest_push(args, cfg):
         s2, out2 = gh_call("PUT", base + "/topics", {"names": res.get("topics") or []})
         print("GH TOPICS STATUS: " + str(s2) + " " + str(out2.get("names")))
     if src in ("DH", "all"):
-        dh_user = str(cfg.get("user", {}).get("dockerhub_username", ""))
-        dh_token = str(cfg.get("dockerhub", {}).get("token", ""))
+        dh_pick = pick_account("dockerhub", "dockerhub_username", "dockerhub")
+        if dh_pick is None:
+            return 1
+        dh_user, dh_token = dh_pick
+        print("DH account: " + dh_user)
+        if not dh_token:
+            print("ERROR: DH token empty for account " + dh_user)
+            return 1
         login_req = urllib.request.Request("https://hub.docker.com/v2/users/login/", data=json.dumps({"username": dh_user, "password": dh_token}).encode(), headers={"Content-Type": "application/json"}, method="POST")
         try:
             jwt = json.loads(urllib.request.urlopen(login_req, timeout=60).read())["token"]
@@ -574,6 +600,7 @@ def main(argv=None):
     p_m_push.add_argument("--source", "-s", default="all")
     p_m_push.add_argument("--file", default="docs/frontpage.json")
     p_m_push.add_argument("--dry-run", action="store_true")
+    p_m_push.add_argument("--account", "-a", default=None)
     p_build = sub.add_parser("build", help="shortcut: --build manifest")
     p_build.add_argument("build_target", nargs="?", default="manifest")
     p_build.add_argument("--file", default="docs/frontpage.json")
