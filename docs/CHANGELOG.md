@@ -213,3 +213,18 @@
 - Fix 1: main = earliest datetime, not first in sort order. Test 1 bug: main was DH 11:00, fixed to GH 10:00.
 - Fix 2: also seen excludes main by identity. Test 2 bug: also seen showed main itself, fixed to DH 11:00.
 - Test fake 3 items: result Total 2 groups, Raw 3, main GH 10:00, also seen DH 11:00. PASS.
+
+## 15/12/2026 16:05:00 MYT (Tuesday) - No.3 Status Detail Design Recorded
+- Status file output/status.json, key = dedup key, value = status + updated datetime.
+- Values planned / doing / done only, default planned, fetch must NOT reset.
+- build_report reads status.json, shows [status: X] per group.
+- CLI status list + status set --repo --title --status.
+- Status file is runtime data, local only, NOT committed, same rule as config.yaml.
+
+## 15/12/2026 16:15:00 MYT (Tuesday) - No.3 Status DONE, Test PASS
+- New app/status.py: load / save status.json, valid planned / doing / done, key = dedup key.
+- app/report.py: build_report reads status.json, shows [status: X] per group.
+- app/cli.py: status list + status set --repo --title --body --status.
+- Test: planned -> doing -> done persists across rebuild, CLI list / set PASS.
+- Fix: duplicate health parser removed. Breaking: status no longer alias for health.
+- Cleanup: fake status.json + 3 fake feedback test files removed.

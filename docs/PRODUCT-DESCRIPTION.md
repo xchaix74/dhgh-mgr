@@ -133,3 +133,19 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - Test fake 3 items: GH 10:00 + DH 11:00 same, GH 12:00 different. Result: Total 2 groups, Raw 3, main GH 10:00, also seen DH 11:00. PASS.
 - Bug found in test 1: main was DH 11:00 because sort DH before GH. Fixed: main = earliest datetime.
 - Bug found in test 2: also seen showed main itself. Fixed: also seen excludes main by identity.
+
+## 15/12/2026 - No.3 Status Detail Design
+- Status file: output/status.json, separate from report. Key = dedup key (repo + normalized title + normalized body). Value = status + updated datetime.
+- Status values: planned / doing / done only. Default planned on first seen. Fetch must NOT reset existing status.
+- build_report reads status.json if exists, applies status per group, shows [status: X] per group line.
+- CLI: status list shows all groups + status. status set --repo <repo> --title <substring> --status <planned|doing|done> updates one group, creates entry if not exists.
+- Status file is runtime data, NOT committed to GH. Same rule as config.yaml: local only.
+
+## 15/12/2026 - No.3 Status DONE, Test PASS
+- New file app/status.py: status store output/status.json, key = dedup key, value = status + updated datetime.
+- Report shows [status: X] per group. Default planned, fetch / rebuild must NOT reset.
+- CLI: status list shows all, status set --repo --title --body --status updates one group.
+- Test: BEFORE planned, SET doing, REBUILD still doing, CLI SET done, LIST shows done. PASS.
+- Bug found: duplicate health parser, status patch added second health parser. Fixed: removed duplicate, health stays single.
+- Breaking change: status is NO LONGER alias for health. health stays as health, status is now group status.
+- Test data cleaned: output/status.json + 3 fake feedback test files removed after test.

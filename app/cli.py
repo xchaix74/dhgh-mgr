@@ -17,6 +17,7 @@ import yaml
 
 from app import gh_client, dh_client, manifest
 from app.report import build_report
+from app import status as status_store
 
 CONFIG_PATH = "/app/config.yaml"
 LOCAL_CONFIG_PATH = "config.yaml"
@@ -379,6 +380,36 @@ def cmd_fetch(args, cfg):
     return 0
 
 
+def cmd_status_list(args, cfg):
+    data = status_store.load_status(cfg)
+    print("gh-dh-issues 1.1.0 - STATUS LIST")
+    if not data:
+        print("No status entries yet. New groups default to planned.")
+    for k in sorted(data.keys()):
+        e = data[k]
+        print("- " + str(e.get("repo", "")) + " | status=" + str(e.get("status", "planned")) + " | updated=" + str(e.get("updated", "")))
+        print("  key=" + k[:120])
+    print("DONE - status list OK")
+    return 0
+
+def cmd_status_set(args, cfg):
+    repo = str(getattr(args, "repo", "") or "").strip()
+    title = str(getattr(args, "title", "") or "").strip()
+    st = str(getattr(args, "status", "") or "").strip()
+    body = str(getattr(args, "body", "") or "")
+    if not repo or not title or not st:
+        print("ERROR: --repo, --title, --status are required")
+        return 1
+    path, err = status_store.set_status_for(cfg, repo, title, body, st)
+    if err:
+        print(err)
+        return 1
+    print("gh-dh-issues 1.1.0 - STATUS SET")
+    print("repo=" + repo + " title=" + title + " status=" + st.lower().strip())
+    print("Saved: " + str(path))
+    print("DONE - status set OK")
+    return 0
+
 def cmd_manifest_build(args, cfg):
     import os
     root = os.getcwd()
@@ -507,7 +538,14 @@ def main(argv=None):
     p_build.add_argument("build_target", nargs="?", default="manifest")
     p_build.add_argument("--file", default="docs/frontpage.json")
     p_health = sub.add_parser("health", help="health check: config + token presence + API reachable")
-    p_status = sub.add_parser("status", help="alias for health")
+    p_status = sub.add_parser("status", help="list or set group status planned / doing / done")
+    st_sub = p_status.add_subparsers(dest="status_command", required=True)
+    st_sub.add_parser("list", help="list all group status")
+    p_st_set = st_sub.add_parser("set", help="set status for one group")
+    p_st_set.add_argument("--repo", required=True)
+    p_st_set.add_argument("--title", required=True)
+    p_st_set.add_argument("--status", required=True)
+    p_st_set.add_argument("--body", default="")
     p_acc = sub.add_parser("account", help="manage accounts in config.yaml")
     acc_sub = p_acc.add_subparsers(dest="account_command", required=True)
     p_acc_list = acc_sub.add_parser("list", help="list accounts, token values hidden")
@@ -530,7 +568,14 @@ def main(argv=None):
             return cmd_manifest_build(args, cfg)
         print("ERROR: only --build manifest is supported")
         return 1
-    if args.command in ("health", "status"):
+    if args.command == "status":
+        if args.status_command == "list":
+            return cmd_status_list(args, cfg)
+        if args.status_command == "set":
+            return cmd_status_set(args, cfg)
+        print("ERROR: status needs list or set")
+        return 1
+    if args.command == "health":
         return cmd_health(args, cfg)
     if args.command == "list":
         return cmd_list(args, cfg)

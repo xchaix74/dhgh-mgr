@@ -4,6 +4,8 @@
 import os
 from datetime import datetime, timezone
 
+from app import status as status_store
+
 def myt_now_str():
     # UTC + 8 = MYT
     from datetime import timedelta
@@ -59,6 +61,7 @@ def build_report(cfg, items):
     items_sorted = sorted(items, key=lambda x: (account_of(x), str(x.get("source", "")), str(x.get("repo", "")), str(x.get("datetime", ""))))
     raw_total = len(items_sorted)
     groups = dedup_items(items_sorted)
+    status_data = status_store.load_status(cfg)
     out_folder = cfg["output"].get("folder", "output")
     os.makedirs(out_folder, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -95,7 +98,8 @@ def build_report(cfg, items):
         dup = ""
         if g["count"] > 1:
             dup = " [x" + str(g["count"]) + " same feedback]"
-        lines.append(str(n) + ". [" + str(it.get("datetime", "")) + "] [" + str(it.get("kind", "")) + "] " + str(it.get("author", "")) + " - " + str(it.get("title", "")) + dup)
+        st = status_store.get_status_for(cfg, status_data, it.get("repo", ""), it.get("title", ""), it.get("body", ""))
+        lines.append(str(n) + ". [" + str(it.get("datetime", "")) + "] [" + str(it.get("kind", "")) + "] " + str(it.get("author", "")) + " - " + str(it.get("title", "")) + dup + " [status: " + st + "]")
         lines.append("")
         body = str(it.get("body", "")).strip()
         if body:
