@@ -61,10 +61,21 @@ def list_issues(cfg, owner, repo):
     return {"error": None, "issues": out}
 
 def list_issue_comments(cfg, owner, repo, number):
+    # BUG-03 fix GH: paginate all pages, was ONE page only, comments above 100 were cut silently.
     token = cfg["github"].get("token", "")
     base = cfg["github"].get("api_base", "https://api.github.com")
     url = base + "/repos/" + str(owner) + "/" + str(repo) + "/issues/" + str(number) + "/comments"
-    r = requests.get(url, headers=gh_headers(token), params={"per_page": 100}, timeout=30)
-    if r.status_code != 200:
-        return []
-    return r.json()
+    out = []
+    page = 1
+    while True:
+        r = requests.get(url, headers=gh_headers(token), params={"per_page": 100, "page": page}, timeout=30)
+        if r.status_code != 200:
+            return out
+        data = r.json()
+        if not data:
+            break
+        out.extend(data)
+        if len(data) < 100:
+            break
+        page += 1
+    return out
