@@ -173,3 +173,10 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - DH push: xchaix74/gh-dh-issues:1.1.0 + latest, digest sha256:2a2d6f51261e74fa9388952ec460da4a17d320569e36f87de3f56f82943dfa1b size 856, both same.
 - GH tag move: tag 1.1.0 deleted from 35be89c, recreated at 5198f72 HEAD main, pushed. Tag now includes No.2 + No.3 + No.4 + manifest fix.
 - Remaining for 1.1.0 close: DH category manual Developer Tools in DH web only.
+
+## 15/12/2026 - README Updated to 1.1.0
+- README What it does: added v1.1.0 Dedup, Status, Export, Search lines.
+- README Commands: added fetch --label, fetch --search, list --search, status list, status set.
+- README Health and Status: added status list / set, status stored in output/status.json, fetch does NOT reset.
+- README Docker Hub: image changed from 1.0.0 to 1.1.0, pull 1.1.0.
+- Reason: DH overview was still showing old 1.0.0 README. README must be updated first, then manifest build + push to refresh DH overview.

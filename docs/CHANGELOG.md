@@ -251,3 +251,8 @@
 - DH push 1.1.0 + latest, digest sha256:2a2d6f51261e74fa9388952ec460da4a17d320569e36f87de3f56f82943dfa1b size 856.
 - GH tag 1.1.0 moved from 35be89c to 5198f72 HEAD, includes No.2 + No.3 + No.4 + manifest fix.
 - Remaining: DH category manual Developer Tools in DH web only.
+
+## 15/12/2026 17:10:00 MYT (Tuesday) - README Updated to 1.1.0
+- README: added v1.1.0 Dedup, Status, Export, Search. Commands added fetch --label / --search, list --search, status list / set.
+- README Docker Hub image changed 1.0.0 to 1.1.0.
+- Reason: DH overview still showed old 1.0.0 README. Next: manifest build + push.

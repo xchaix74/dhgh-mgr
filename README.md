@@ -9,6 +9,10 @@ Docker + Python CLI that collects GH and Docker Hub user feedback into one numbe
 - Builds one Markdown report, sorted by Account then GH DH then repo then datetime.
 - Items are numbered 1 to N. Original user wording is kept.
 - Datetime output is human-readable: DD MM YYYY HH MM SS MYT Day.
+- v1.1.0 Dedup: same feedback grouped into 1. Key = repo + normalized title + normalized body. Keep earliest datetime as main. Shows [xN same feedback] + also seen list.
+- v1.1.0 Status: each group has status planned / doing / done. Default planned. Fetch does NOT reset status.
+- v1.1.0 Export: fetch writes .md + .json + .csv same timestamp. JSON = groups with dedup count + status + all links. CSV = one row per group.
+- v1.1.0 Search: fetch --label filters by kind, --search filters title + body. List --search filters repo name.
 
 ## Quick start
 
@@ -29,10 +33,14 @@ Never commit config.yaml. It is in .gitignore.
 ./issues fetch -s dh -r breeze-tts -m dec -y 2026
 ./issues fetch -s gh -m july -y 2026 --tz +8
 ./issues fetch --all -a account-name
+./issues fetch --all --label issue
+./issues fetch --all --search malay
 ./issues list -s gh
 ./issues list -s dh -a account-name
+./issues list --search piper
 ./issues health
-./issues status
+./issues status list
+./issues status set --repo xchaix74/piper --title "Add Malay voice" --body "Need Malay voice" --status doing
 ./issues account list
 ./issues account add -s gh --name name --token token
 ./issues account remove -s gh --name name
@@ -60,6 +68,11 @@ Report groups by Account then GH DH then repo then datetime.
 
 Checks: config exists, token presence plus length only, output folder writable, GH API reachable plus repo count, DH API reachable plus repo count. Token values are never printed.
 
+./issues status list
+./issues status set --repo <repo> --title <title> --body <body> --status <planned|doing|done>
+
+Status is stored in output/status.json, separate from report. Fetch does NOT reset status.
+
 ## Dev.sh and CG
 
 ./scripts/dev.sh install decides CG_AVAILABLE once at start and locks it.
@@ -69,8 +82,8 @@ dev.sh does: capture old image, build, prune dangling plus builder, test list pl
 
 ## Docker Hub
 
-Image: xchaix74/gh-dh-issues:1.0.0 and xchaix74/gh-dh-issues:latest
-docker pull xchaix74/gh-dh-issues:1.0.0
+Image: xchaix74/gh-dh-issues:1.1.0 and xchaix74/gh-dh-issues:latest
+docker pull xchaix74/gh-dh-issues:1.1.0
 
 ## Docs
 
@@ -80,4 +93,3 @@ docs/CHANGELOG.md
 ## License
 
 GFGF at 2GF - I got free, I give free. See LICENSE.
-
