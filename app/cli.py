@@ -437,9 +437,12 @@ def cmd_status_set(args, cfg):
     repo = str(getattr(args, "repo", "") or "").strip()
     title = str(getattr(args, "title", "") or "").strip()
     st = str(getattr(args, "status", "") or "").strip()
-    body = str(getattr(args, "body", "") or "")
+    body = str(getattr(args, "body", "") or "").strip()
     if not repo or not title or not st:
         print("ERROR: --repo, --title, --status are required")
+        return 1
+    if not body:
+        print("ERROR: --body is required, empty body would collide with other groups with same title")
         return 1
     path, err = status_store.set_status_for(cfg, repo, title, body, st)
     if err:
@@ -615,7 +618,7 @@ def main(argv=None):
     p_st_set.add_argument("--repo", required=True)
     p_st_set.add_argument("--title", required=True)
     p_st_set.add_argument("--status", required=True)
-    p_st_set.add_argument("--body", default="")
+    p_st_set.add_argument("--body", required=True)
     p_acc = sub.add_parser("account", help="manage accounts in config.yaml")
     acc_sub = p_acc.add_subparsers(dest="account_command", required=True)
     p_acc_list = acc_sub.add_parser("list", help="list accounts, token values hidden")
