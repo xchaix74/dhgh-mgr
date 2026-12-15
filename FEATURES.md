@@ -96,7 +96,7 @@
 - Push --source gh / dh / all.
 - DH category is MANUAL in DH web. API cannot set it. CLI prints NOTE after push: Add a category -> Developer Tools.
 - Overview 1-to-1 rule: if README fits 25000 bytes, use README exactly, no LLM. If too long, LLM summary needed. This is v1.2 work, not in 1.1.0 code path for push.
-- DEAD CODE in manifest.py, never called: build_manifest_with_llm, check_llm_gate, overview_for_push. CLI only calls build_manifest_multi. Do not document the dead functions as features.
+- DEAD CODE DELETED in v1.1.1 BUG-05, commit e75727b: build_manifest_with_llm, check_llm_gate, overview_for_push removed, 111 lines. CLI only calls build_manifest_multi. LlmBlocked kept, multi still uses it.
 
 ### Wrapper ./issues (issues, 50 lines)
 - manifest: exec python3 -m app.cli directly, NO docker. Needs local Python + deps + config.yaml in cwd.
@@ -124,7 +124,7 @@
 - dockerhub.enabled, dockerhub.token, dockerhub.api_base, dockerhub.max_repo.
 - output.folder, output.nombor_mula.
 - accounts.github[].name/token, accounts.dockerhub[].name/token.
-- llm.enabled, llm.base_url, llm.model, llm.candidates, llm.timeout_seconds, llm.max_retries, llm.temperature. Note: max_retries is read by dead build_manifest_with_llm only, multi does not retry per model.
+- llm.enabled, llm.base_url, llm.model, llm.candidates, llm.timeout_seconds, llm.max_retries, llm.temperature. Note: max_retries is read by NO code after BUG-05 delete, multi does not retry per model. Key stays in config for compat.
 - project.name/version are NOT read by code for behaviour. Version strings in CLI output are hardcoded 1.1.0 in print lines.
 
 ### Config - keys in template/example but NOT READ by code

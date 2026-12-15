@@ -44,7 +44,7 @@
 
 | # | Bug | File | Status | Commit |
 | --- | --- | --- | --- | --- |
-| 10 | BUG-05 delete dead manifest functions | app/manifest.py | OPEN | - |
+| 10 | BUG-05 delete dead manifest functions | app/manifest.py | FIXED | e75727b |
 | 11 | BUG-08 template keys not read by code | config.yaml-template | OPEN | - |
 | 12 | BUG-10 template has no llm block | config.yaml-example | OPEN | - |
 
