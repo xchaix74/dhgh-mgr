@@ -100,3 +100,8 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - Built 15/12/2026 15:05 MYT: ./scripts/dev.sh install, IMAGE gh-dh-issues:1.1.0, BUILD DONE 5/5 steps, no COPY config.yaml error.
 - Test CLI: LIST OK GH 12 repos DH 13 repos, ACCOUNT LIST OK token length only GH 40 DH 36, HEALTH OK STATUS HEALTHY GH 12 DH 13.
 - Image tags local: gh-dh-issues:1.1.0 + gh-dh-issues:latest. DH push pending, GH push + tag 1.1.0 pending.
+
+## 15/12/2026 - DH Push 1.1.0 DONE, GH Push Pending
+- DH push 15/12/2026 15:15 MYT: xchaix74/gh-dh-issues:1.1.0 + latest, both digest sha256:9dab048601d01c79dfc604b0680573ba60562c97ad8b9f45c40bb16c4ad6e84e, size 856.
+- GH push + tag 1.1.0 NOT DONE yet. DH category manual Developer Tools NOT DONE yet.
+- v1.1.0 NOT closed yet. Remaining: GH push + tag, DH category manual, audience decision note, No.2 dedup, No.3 status, No.4 export + search, manifest.py dead code fix.
