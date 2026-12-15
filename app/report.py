@@ -59,8 +59,8 @@ def dedup_items(items_sorted):
 
 def build_report(cfg, items):
     # items: list of dict {source, account, repo, datetime, author, title, body, url, kind}
-    # sort by account > source > repo > datetime
-    items_sorted = sorted(items, key=lambda x: (account_of(x), str(x.get("source", "")), str(x.get("repo", "")), str(x.get("datetime", ""))))
+    # sort by account > source > repo > parsed datetime (BUG-01 fix: was string sort, DD/MM/YYYY sorted wrong)
+    items_sorted = sorted(items, key=lambda x: (account_of(x), str(x.get("source", "")), str(x.get("repo", "")), parse_dt(x.get("datetime", ""))))
     raw_total = len(items_sorted)
     groups = dedup_items(items_sorted)
     status_data = status_store.load_status(cfg)
