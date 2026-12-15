@@ -261,3 +261,18 @@
 - Manifest build PICKED qwen2.5:7b 67 bytes. Dry-run Overview 3467 bytes, VALIDATION OK.
 - Manifest push: GH PATCH 200, GH TOPICS 200, DH PATCH 200. DONE.
 - GH + DH now show README 1.1.0 overview with Dedup + Status + Export + Search.
+
+## 15/12/2026 - FEATURES.md + README.md Corrected From Full Source Code
+- FEATURES.md rebuilt from full source code read, 153 lines. README.md corrected to match, 122 lines.
+- Truth fix: PR comments + Discussions are NOT shipped. GH client skips PR items. No discussions API call. Earliest 08:30 idea listed them, code never did.
+- Truth fix: report --format, list --label, fetch --all parsed but NOT used. Wrapper ./issues does NOT pass --label / --search.
+- Truth fix: manifest build uses build_manifest_multi only. build_manifest_with_llm + check_llm_gate + overview_for_push are dead code, never called.
+- Truth fix: config tarik.*, output.format/susun_ikut/nama_fail/simpan_ayat_asal, cli.* are NOT read by code. Template has NO llm block, manifest then defaults to qwen2.5:7b.
+- Truth fix: CSV has NO account / body columns. JSON has both. Health checks FIRST account per source only.
+- No invented 0.1 / 0.2 / 0.3 versions.
+
+## 15/12/2026 - BUGS-0-110 + PLAN-110-120-120N Added
+- docs/BUGS-0-110.md added, 188 lines, BUG-01 to BUG-12, all OPEN. From full source code read, not chat memory.
+- BUG-01 report sort string DD/MM/YYYY wrong chronology. BUG-02 DH JWT cache single global wrong for multi-account. BUG-03 comments cut silently above 100. BUG-04 manifest push legacy token only. BUG-05 dead manifest functions. BUG-06 dead args. BUG-07 wrapper drops --label / --search. BUG-08 template keys not read. BUG-09 health first account only. BUG-10 template no llm block. BUG-11 collect_all swallows repo errors. BUG-12 status key collides when body empty.
+- docs/PLAN-110-120-120N.md added, 138 lines. Era 110-120 = v1.1.1 bugfix only, no new features. Era 120 = v1.2.0 Recompose + Overview LLM if README over 25000 + Web API REST, each needs owner decision before code. Era 120-N = ideas only, NOT committed.
+- No code changed in this docs round. Bugs stay OPEN until fixed + tested + committed one by one.
