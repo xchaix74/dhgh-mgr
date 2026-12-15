@@ -1,0 +1,61 @@
+# gh-dh-issues - Config template
+# Code and docs in English, chat in BM.
+# HOW TO USE:
+#   1. Copy this file to config.yaml: cp config.yaml-template config.yaml
+#   2. Fill in your own tokens in config.yaml only.
+#   3. NEVER commit config.yaml to GitHub. It is in .gitignore.
+#   4. This template is safe to commit. Token values are placeholders only.
+# Generated structure matches production config.yaml. Values are samples / placeholders.
+
+project:
+  name: gh-dh-issues
+  version: 1.0.0
+user:
+  github_username: xchaix74
+  dockerhub_username: xchaix74
+github:
+  enabled: true
+  token: PASTE_TOKEN_HERE
+  api_base: https://api.github.com
+  tarik:
+    issues_open: true
+    issues_closed: true
+    issue_comments: true
+    pr_comments: true
+    discussions: true
+  max_repo: 100
+  max_issue_per_repo: 100
+dockerhub:
+  enabled: true
+  token: PASTE_TOKEN_HERE
+  api_base: https://hub.docker.com/v2
+  tarik:
+    repo_comments: true
+    stars: true
+    pulls: true
+  max_repo: 100
+output:
+  folder: output
+  format: md
+  susun_ikut: sumber_repo_datetime
+  nama_fail: feedback-YYYYMMDD-HHMMSS.md
+  simpan_ayat_asal: true
+  nombor_mula: 1
+cli:
+  default_source: all
+  default_command: report
+
+# Multi-account settings. Optional.
+# If this block is present, fetch/list loop over these accounts one by one.
+# If absent, the legacy single-account settings above are used.
+accounts:
+  github:
+    - name: xchaix74
+      token: PASTE_GH_TOKEN_HERE
+    # - name: second-gh-account
+    #   token: PASTE_SECOND_GH_TOKEN_HERE
+  dockerhub:
+    - name: xchaix74
+      token: PASTE_DH_TOKEN_HERE
+    # - name: second-dh-account
+    #   token: PASTE_SECOND_DH_TOKEN_HERE

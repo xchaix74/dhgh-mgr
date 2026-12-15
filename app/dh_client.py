@@ -1,0 +1,58 @@
+# gh-dh-issues - Docker Hub client
+# Code in English, chat in BM.
+# Nota: DH tiada Issues. Yang ada cuma repo list, repo detail, dan komen repo.
+# Nota DH auth: PAT tidak boleh guna terus sebagai Bearer.
+# Kena POST /v2/users/login/ dengan username + PAT sebagai password, dapat JWT, lepas tu guna JWT sebagai Bearer.
+
+import requests
+
+_CACHED_TOKEN = None
+
+def get_bearer_token(cfg):
+    global _CACHED_TOKEN
+    if _CACHED_TOKEN:
+        return _CACHED_TOKEN
+    base = cfg["dockerhub"].get("api_base", "https://hub.docker.com/v2")
+    user = cfg["user"]["dockerhub_username"]
+    pat = str(cfg["dockerhub"].get("token", ""))
+    if not pat or "ISI_TOKEN" in pat:
+        return ""
+    r = requests.post(base + "/users/login/", json={"username": user, "password": pat}, timeout=30)
+    if r.status_code != 200:
+        return ""
+    tok = r.json().get("token", "")
+    _CACHED_TOKEN = tok
+    return tok
+
+def dh_headers(cfg):
+    tok = get_bearer_token(cfg)
+    h = {"User-Agent": "gh-dh-issues-1.0.0"}
+    if tok:
+        h["Authorization"] = "Bearer " + tok
+    return h
+
+def list_repos(cfg):
+    user = cfg["user"]["dockerhub_username"]
+    base = cfg["dockerhub"].get("api_base", "https://hub.docker.com/v2")
+    url = base + "/repositories/" + str(user) + "/"
+    out = []
+    next_url = url
+    while next_url:
+        r = requests.get(next_url, headers=dh_headers(cfg), params={"page_size": 100}, timeout=30)
+        if r.status_code != 200:
+            return {"error": r.status_code, "body": r.text[:500], "repos": out}
+        data = r.json()
+        out.extend(data.get("results", []))
+        next_url = data.get("next")
+        if len(out) >= int(cfg["dockerhub"].get("max_repo", 100)):
+            break
+    return {"error": None, "repos": out}
+
+def list_repo_comments(cfg, owner, repo):
+    base = cfg["dockerhub"].get("api_base", "https://hub.docker.com/v2")
+    url = base + "/repositories/" + str(owner) + "/" + str(repo) + "/comments/"
+    r = requests.get(url, headers=dh_headers(cfg), params={"page_size": 100}, timeout=30)
+    if r.status_code != 200:
+        return {"error": r.status_code, "body": r.text[:500], "comments": []}
+    data = r.json()
+    return {"error": None, "comments": data.get("results", [])}

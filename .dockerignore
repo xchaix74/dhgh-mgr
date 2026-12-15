@@ -1,0 +1,14 @@
+.git
+.gitignore
+config.yaml
+config.yaml.bak.*
+*.bak.*
+__pycache__/
+*.pyc
+output/
+docs/
+README.md
+LICENSE
+config.yaml-template
+config.yaml-example
+issues.bak.*

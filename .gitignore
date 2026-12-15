@@ -1,0 +1,7 @@
+config.yaml
+output/
+__pycache__/
+*.pyc
+*.bak.*
+app/*.bak.*
+docs/*.bak.*

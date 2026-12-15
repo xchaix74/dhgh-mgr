@@ -1,0 +1,113 @@
+# gh-dh-issues - CHANGELOG
+
+## 15/12/2026 08:30:00 MYT (Tuesday) - Projek Bermula Dan Config.yaml Siap
+- Buat folder projek: /opt/04-my-apps/gh-dh-issues
+- Buat fail: /opt/04-my-apps/gh-dh-issues/config.yaml
+- Nama projek disahkan: gh-dh-issues, bukan gh-dh-feedback.
+- Keputusan config: Credential dalam config.yaml sahaja, bukan .env, bukan hidden file.
+- Keputusan stack: Docker + Python + CLI, bukan bash script biasa, tidak perlu `gh` CLI.
+- Isi config.yaml: github_username xchaix74, dockerhub_username xchaix74, github api_base https://api.github.com, dockerhub api_base https://hub.docker.com/v2, tarik issues open/closed, issue comments, pr comments, discussions untuk GH, tarik repo comments, stars, pulls untuk DH, max_repo 100, output folder output, format md.
+
+## 15/12/2026 08:30:00 MYT (Tuesday) - Insiden Token DH Bocor Dan Tindakan
+- Insiden: Arahan `cat ~/.docker/config.json` menyebabkan 3 token DH terpapar dalam chat.
+- Token terjejas: Docker Hub login, access-token, refresh-token.
+- Token tidak terjejas: GitHub, sebab `gh` tidak dipasang di node1.
+- Tindakan pemilik: Revoke 2 token DH lama di Docker Hub, buat token baru, kekal 1 token baru sahaja.
+- Tindakan node1: `docker logout` dan `docker login -u xchaix74` dengan token baru, Login Succeeded.
+- Tindakan projek: Fail config.yaml ditanda JANGAN PUSH KE GITHUB, akan dimasukkan dalam .gitignore pada langkah seterusnya.
+
+## 15/12/2026 08:30:00 MYT (Tuesday) - Langkah 2 Hingga 6 Siap
+- Langkah 2: Dockerfile siap.
+- Langkah 3: requirements.txt siap.
+- Langkah 4: app/cli.py dan app/__init__.py siap.
+- Langkah 5: scripts/dev.sh siap.
+- Langkah 6: Test install PASS, BUILD DONE, INSTALL DONE.
+
+## 15/12/2026 08:45:00 MYT (Tuesday) - Masuk DC4
+- Backup DC4 dibuat sebelum tambah service.
+- Service gh-dh-issues ditambah dalam /opt/04-my-apps/docker-compose.yml, line 706.
+- Validate pertama GAGAL sebab labels null.
+
+## 15/12/2026 09:00:00 MYT (Tuesday) - Fix DC4 Labels Dengan yq Dan Docs Dibuat Semula
+- Fix DC4: `yq -i '.services."gh-dh-issues".labels = []'`.
+- Validate kedua PASS: `docker compose config -q` keluar `DC4 VALID`.
+- Masalah docs: Folder docs/ tidak wujud pada cubaan pertama, jadi `cat >>` gagal dengan `No such file or directory`.
+- Fix docs: `mkdir -p /opt/04-my-apps/gh-dh-issues/docs`, lepas tu buat semula PRODUCT-DESCRIPTION.md dan CHANGELOG.md dengan isi penuh.
+- Status token: Token GH dan token DH baru sudah diisikan oleh pemilik dalam config.yaml.
+
+## 15/12/2026 09:15:00 MYT (Tuesday) - Langkah 7 Hingga 12 Siap, Fetch Sebenar Jalan
+- Langkah 7: app/gh_client.py siap, tarik repo + issues + issue comments dari GH API.
+- Langkah 8: app/dh_client.py siap, tarik repo + komen dari DH API.
+- Langkah 9: app/report.py siap, bina report MD susun GH/DH > repo > datetime, nombor 1,2,3...N, simpan ayat asal.
+- Langkah 10: app/cli.py diganti penuh, fetch dan report sambung ke gh_client, dh_client, report.
+- Langkah 11: Test list PASS, GH 11 repo keluar, DH mula-mula ERROR 401 sebab PAT tidak boleh guna terus sebagai Bearer.
+- Fix DH auth: dh_client.py diganti, login POST /v2/users/login/ dengan username + PAT untuk dapat JWT, lepas tu guna JWT sebagai Bearer.
+- Test list kedua PASS: GH 11 repo, DH 12 repo, extra DH openpronounce yang tiada di GH.
+- Langkah 12: fetch --all PASS, Jumlah item dikutip 12, Report siap output/feedback-20261215-003346.md.
+- Hasil fetch sebenar 15/12/2026: GH 0 issues / 0 komen, DH 0 komen, DH 12 item dh-repo-info sahaja. Ini data sebenar, bukan tool rosak.
+
+## 15/12/2026 09:20:00 MYT (Tuesday) - Gitignore Dan Bersih Docs
+- Fail .gitignore dibuat, isi config.yaml, output/, __pycache__/, *.pyc, *.bak.* supaya token tidak ter-push ke GitHub.
+- Bersihkan PRODUCT-DESCRIPTION.md: Buang markup entity GitHub yang termasuk masa copy dari chat, ganti dengan perkataan GitHub biasa.
+- Fail CHANGELOG.md dikemaskini untuk Langkah 7 hingga 12.
+
+## 15/12/2026 09:55:00 MYT (Tuesday) - Langkah 15 Dan 16, CLI Pendek issues Dan Filter Bulan Tahun
+- Masalah: Arahan docker run panjang, susah taip setiap kali, dan fetch -s gh -m july -y 2026 tidak tapis, tetap keluar 12 item.
+- Punca: Wrapper issues lama tidak hantar -s / -m / -y ke Docker, dan app/cli.py tidak ada kod tapis source / bulan / tahun.
+- Fix Langkah 15: Buat fail wrapper /opt/04-my-apps/gh-dh-issues/issues, chmod +x, arahan jadi ./issues list / ./issues fetch -s gh -m july -y 2026.
+- Fix Langkah 16A: Ganti app/cli.py penuh, tambah MONTHS jan-dec, norm_source gh/dh/all, match_date ikut YYYY-MM, dan arg --source -s, --month -m, --year -y untuk fetch dan report.
+- Fix Langkah 16B: Ganti wrapper issues dengan parser while shift yang betul, hantar -s, -m, -y ke dalam Docker.
+- Test filter PASS: fetch -s gh -m july -y 2026 Jumlah 0, fetch -s dh -m dec -y 2026 Jumlah 10.
+- Kajian projek seiras: gh CLI, gitcrawl, ghr, docker-hub CLI, Vinkius sudah ada, tapi semua GH saja atau DH saja. Projek ini gabung GH + DH dalam 1 report ikut GH/DH > repo > datetime untuk hantar ke team AI, jadi masih beza.
+
+## 15/12/2026 09:28:50 MYT (Tuesday) - Langkah 19 Single Repo PASS + Langkah 20 Multi Account Fallback PASS
+- Langkah 19: tambah --repo / -r pada fetch/report + wrapper issues. Test: ./issues fetch -s dh -r breeze-tts -m dec -y 2026 -> Jumlah item dikutip: 1, report feedback-20261215-012726.md, item 1 [08/12/2026 19:43:19 MYT (Tuesday)] xchaix74/breeze-tts.
+- Langkah 18 lanjutan: list terminal pun sudah format manusia baca. Test: ./issues list -s dh --tz +8 -> updated: 08/12/2026 19:43:19 MYT (Tuesday), bukan lagi 2026-12-08T11:43:19.986378Z.
+- Langkah 20: tambah get_accounts() + sub_cfg() + --account / -a pada fetch/report + wrapper. Config lama tanpa accounts: masih jalan (fallback 1 akaun). Config baru dengan accounts: github/dockerhub list akan diloop satu-satu.
+- Bug fix Langkah 20: NameError copy is not defined pada sub_cfg. Fix: tambah import copy di atas app/cli.py. Retest: ./issues fetch -s dh -r breeze-tts -m dec -y 2026 -> Jumlah item dikutip: 1, report feedback-20261215-012850.md.
+- Belum siap: report.py belum group ikut account. Item sudah ada field account, tapi report masih group ikut GH/DH > repo sahaja. Perlu patch report.py selepas CAT.
+
+## 15/12/2026 09:30:31 MYT (Tuesday) - Langkah 21 Report Group Ikut Akaun PASS
+- Ganti app/report.py penuh: tambah account_of() + susun ikut account > source > repo > datetime.
+- Header report tukar ke: Susun ikut: Akaun > GH / DH > repo > datetime.
+- Tajuk seksyen tukar ke: ## xchaix74 - DH, bukan lagi ## DH sahaja. Kalau item lama tanpa field account, fallback ambil dari repo sebelum /.
+- Test: ./issues fetch -s dh -r breeze-tts -m dec -y 2026 -> Jumlah item dikutip: 1, report feedback-20261215-013031.md, item 1 [08/12/2026 19:43:19 MYT (Tuesday)] di bawah ## xchaix74 - DH / ### xchaix74/breeze-tts.
+
+## 15/12/2026 09:40:00 MYT (Tuesday) - Config Template Rebuilt To Match Production
+- Before: config.yaml-template only 19 key lines, PROD 37 key lines, only 10 keys matched.
+- Missing keys in old template: project, github.api_base, github.tarik.*, github.max_repo, github.max_issue_per_repo, dockerhub.api_base, dockerhub.tarik.*, dockerhub.max_repo, output.format, output.susun_ikut, output.nama_fail, output.simpan_ayat_asal, cli.default_source, cli.default_command.
+- Fix: rebuilt config.yaml-template from production config.yaml structure, token values replaced with PASTE_TOKEN_HERE / PASTE_GH_TOKEN_HERE / PASTE_DH_TOKEN_HERE.
+- Verification: first-word-to-colon diff shows PROD ONLY: [] and TEMPLATE ONLY: ['accounts'].
+- accounts: block is the only intentional difference. PROD still uses legacy single-account mode, template shows accounts: as optional multi-account example.
+- .gitignore already contains config.yaml, output/, __pycache__/, *.pyc, *.bak.*, app/*.bak.*, docs/*.bak.*. config.yaml-template is NOT ignored, safe to commit.
+- git check-ignore failed with "not a git repository" because project folder is not yet git init. That is normal, not a .gitignore error.
+
+## 15/12/2026 09:55:00 MYT (Tuesday) - Account CLI + Health/Status + Dev.sh CG + Prune PASS
+- Added account CLI in app/cli.py: account list / account add --source gh/dh --name <name> [--token <token>] / account remove --source gh/dh --name <name>.
+- account list shows name + token presence + token length only. Token values are never printed.
+- account add saves to accounts: block in config.yaml. If --token is omitted, prompt uses getpass without echo.
+- account remove deletes from accounts: block only. Legacy single-account settings are untouched.
+- Test with dummy: add test-dummy GH FAKE token length 30 -> list shows test-dummy -> remove test-dummy -> list back to xchaix74 legacy, accounts.github [], legacy token length still 40. PASS.
+- Added health / status in app/cli.py: checks config file exists, token presence + length, output folder writable, GH API reachable + repo count, DH API reachable + repo count. Prints STATUS: HEALTHY / UNHEALTHY.
+- Test: ./issues health and ./issues status both show HEALTHY, GH repos 11, DH repos 12.
+- Wrapper issues updated: health/status use ro config + output mount, account uses rw config mount, account add uses -it for getpass prompt, list/fetch/report keep ro config mount.
+- dev.sh rebuilt: CG_AVAILABLE decided once at start and locked, CG_URL default http://127.0.0.1:8440 + /health, CG pre-fetch best-effort only via tools/cg-fetch.py if present, fallback to internet if CG down or tool missing. Build must PASS with or without CG.
+- dev.sh now does: capture OLD_IMAGE_ID -> build -> docker image prune dangling -> docker builder prune -> rmi OLD_IMAGE_ID -> test list + account list + health.
+- Test install: CG: NOT AVAILABLE, CG_AVAILABLE=0 (locked), BUILD DONE, PRUNE DONE, list OK, account list OK, health HEALTHY, INSTALL DONE. PASS.
+- Added config.yaml-example with mockup data: example-user, fake tokens ghp_ExampleMockup... and dckr_pat_ExampleMockup..., 2 accounts per source to show multi-account shape. Safe to commit.
+- Files: config.yaml = real, never commit. config.yaml-template = blank form PASTE_..., safe to commit. config.yaml-example = filled mockup ExampleMockup..., safe to commit.
+
+## 15/12/2026 10:15:00 MYT (Tuesday) - README + Dockerignore Rebuild + Entity Tag Cleanup PASS
+- Housekeeping: moved 33 .bak files to /tmp/gh-dh-issues-bak-20261215, removed app/__pycache__, tree clean, health still HEALTHY.
+- Rebuilt README.md via Python chr() to avoid chat CSS stripping of * and _ symbols.
+- Rebuilt .dockerignore via Python chr(): restored *.bak.*, __pycache__/, *.pyc correctly.
+- Fixed chat-injected entity tags in README.md: 2 occurrences of entity tag for GitHub word replaced with plain GitHub. Root cause was BAR char: file uses chr(166) broken bar, not chr(124) pipe. After fix BAD BEFORE 2, BAD AFTER 0, ENTITY LEFT False.
+- Verified: grep -c entity- = 0, README clean.
+
+## 15/12/2026 10:25:00 MYT (Tuesday) - Git Init PASS, Config Safe
+- git init done, branch master, renamed to main before first commit.
+- git add -A -n shows 17 files to commit.
+- config.yaml NOT in add list. Only config.yaml-template and config.yaml-example are in list. Safe to commit.
+- output/ NOT in add list, correctly ignored.
+- CHANGELOG.md entity-tag cleanup: BAD BEFORE 2, BAD AFTER 0, CLEAN.
+

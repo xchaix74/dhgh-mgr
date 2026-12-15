@@ -1,0 +1,69 @@
+# gh-dh-issues - Config EXAMPLE (mockup data only)
+# Code and docs in English, chat in BM.
+# This file is a filled example so you can copy-paste and edit.
+# DO NOT use these values. They are FAKE sample values, not real tokens.
+# HOW TO USE:
+#   1. Copy this file to config.yaml: cp config.yaml-example config.yaml
+#   2. Replace every EXAMPLE value below with your own real username and token.
+#   3. NEVER commit config.yaml. It is in .gitignore.
+#   4. This example file is safe to commit. All tokens here are fake.
+
+project:
+  name: gh-dh-issues
+  version: 1.0.0
+
+user:
+  github_username: example-user
+  dockerhub_username: example-user
+
+github:
+  enabled: true
+  # FAKE token example. Format only. Replace with your real GitHub token.
+  token: ghp_ExampleMockupToken1234567890abcdefghij
+  api_base: https://api.github.com
+  tarik:
+    issues_open: true
+    issues_closed: true
+    issue_comments: true
+    pr_comments: true
+    discussions: false
+  max_repo: 100
+  max_issue_per_repo: 100
+
+dockerhub:
+  enabled: true
+  # FAKE token example. Format only. Replace with your real Docker Hub token.
+  token: dckr_pat_ExampleMockupToken1234567890abcdefghij
+  api_base: https://hub.docker.com/v2
+  tarik:
+    repo_comments: true
+    stars: true
+    pulls: true
+  max_repo: 100
+
+output:
+  folder: output
+  format: md
+  susun_ikut: account-source-repo-datetime
+  nama_fail: feedback-YYYYMMDD-HHMMSS.md
+  simpan_ayat_asal: true
+  nombor_mula: 1
+
+cli:
+  default_source: all
+  default_command: fetch
+
+# Multi-account example. This is how 2 accounts look.
+# Account 1 = main account. Account 2 = second account.
+# Delete account 2 block if you have only 1 account.
+accounts:
+  github:
+    - name: example-user
+      token: ghp_ExampleMockupToken1234567890abcdefghij
+    - name: example-second
+      token: ghp_ExampleSecondMockupToken0987654321zyxwvutsrq
+  dockerhub:
+    - name: example-user
+      token: dckr_pat_ExampleMockupToken1234567890abcdefghij
+    - name: example-second
+      token: dckr_pat_ExampleSecondMockupToken0987654321zyxwvutsrq
