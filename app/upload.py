@@ -64,9 +64,9 @@ def cmd_upload(args, cfg, root):
     repo = _git_remote_name(root)
     if not repo:
         repo = "dhgh-mgr"
-    print("dhgh-mgr 1.1.0 - UPLOAD source=" + src + " dry_run=" + str(dry))
+    print("dhgh-mgr 1.1.1 - UPLOAD source=" + src + " dry_run=" + str(dry))
     print("GH repo: " + gh_user + "/" + repo)
-    print("DH image: " + dh_user + "/" + repo + ":1.1.0 + :latest")
+    print("DH image: " + dh_user + "/" + repo + ":1.1.1 + :latest")
     if dry:
         print("DRY RUN - nothing sent to GH or DH")
     # Step 1 - GH code push.
@@ -88,7 +88,7 @@ def cmd_upload(args, cfg, root):
         if not dh_user:
             print("ERROR: user.dockerhub_username empty in config.yaml")
             return 1
-        img_ver = dh_user + "/" + repo + ":1.1.0"
+        img_ver = dh_user + "/" + repo + ":1.1.1"
         img_latest = dh_user + "/" + repo + ":latest"
         if not dry:
             if not _image_exists(img_ver):
@@ -101,7 +101,7 @@ def cmd_upload(args, cfg, root):
                 return 1
         rc = _run(["docker", "push", img_ver], dry)
         if rc != 0:
-            print("FAILED - DH push 1.1.0 failed")
+            print("FAILED - DH push 1.1.1 failed")
             return 1
         rc = _run(["docker", "push", img_latest], dry)
         if rc != 0:

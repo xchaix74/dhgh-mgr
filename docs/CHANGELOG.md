@@ -294,3 +294,11 @@
 - Scoring truth: code picks manifest winner by byte-length score, NOT keyword matrix. Keyword matrix is NOT in code. If owner wants keyword matrix, open as new bug, not part of Era 111.
 - Real config.yaml NOT touched by any bugfix. Untracked backup zip gh-dh-issues-backup-20261215_141715.zip remains in repo folder, not committed.
 - Next pending: bump image tag to 1.1.1, rebuild Docker 1.1.1, push DH 1.1.1. Then tag v1.1.1 moves only after rebuild + push verified.
+
+## 16/12/2026 00:55:00 MYT (Wednesday) - Era 120-A Self-Upload PASS
+- Added app/upload.py (114 lines): git push origin main to GH + docker push xchaix74/dhgh-mgr:1.1.0 + :latest to DH, host-only, --dry-run, --source gh/dh/all, --skip-git, --skip-docker.
+- Wired app/cli.py: upload parser + dispatch to upload module.
+- Wired dhgh-mgr wrapper: upload branch runs python3 -m app.cli on host, not inside Docker.
+- Fix found in live run: local image dhgh-mgr:1.1.0 must be tagged to xchaix74/dhgh-mgr:1.1.0 + :latest before push, else upload stops with local image not found.
+- Live run PASS: GH ebd1b72..3c80b80 main -> main, DH 1.1.0 digest sha256:fc20d872254b, DONE - upload OK.
+- Verify PASS: git status clean except untracked handover + zip, list DH shows dhgh-mgr updated 16/12/2026 00:44:20 MYT, health HEALTHY.

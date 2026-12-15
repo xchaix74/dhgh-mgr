@@ -29,7 +29,7 @@ def get_bearer_token(cfg):
 
 def dh_headers(cfg):
     tok = get_bearer_token(cfg)
-    h = {"User-Agent": "dhgh-mgr-1.1.0"}
+    h = {"User-Agent": "dhgh-mgr-1.1.1"}
     if tok:
         h["Authorization"] = "Bearer " + tok
     return h
