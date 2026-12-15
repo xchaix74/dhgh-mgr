@@ -319,6 +319,7 @@ def cmd_list(args, cfg):
 def collect_all(cfg, source="all", month=None, year=None, tz_offset=8, repo_filter=None, account_filter=None):
     src = norm_source(source)
     items = []
+    failed = []
     if src in ("GH", "all") and cfg["github"].get("enabled"):
         for acc in get_accounts(cfg, "github"):
             if account_filter and str(acc["name"]).lower() != str(account_filter).lower():
@@ -326,6 +327,8 @@ def collect_all(cfg, source="all", month=None, year=None, tz_offset=8, repo_filt
             c2 = sub_cfg(cfg, "github", acc)
             repos = gh_client.list_repos(c2)
             if repos.get("error"):
+                print("GH ERROR: " + str(repos.get("error")) + " " + str(repos.get("body", ""))[:200] + " account=" + str(acc["name"]))
+                failed.append("GH list_repos account=" + str(acc["name"]) + " error=" + str(repos.get("error")))
                 continue
             for repo in repos["repos"]:
                 if repo_filter and str(repo.get("name", "")).lower() != str(repo_filter).lower() and str(repo.get("full_name", "")).lower() != str(repo_filter).lower():
@@ -334,6 +337,8 @@ def collect_all(cfg, source="all", month=None, year=None, tz_offset=8, repo_filt
                 name = repo.get("name")
                 iss = gh_client.list_issues(c2, owner, name)
                 if iss.get("error"):
+                    print("GH ERROR: " + str(iss.get("error")) + " " + str(iss.get("body", ""))[:200] + " repo=" + str(repo.get("full_name")))
+                    failed.append("GH list_issues repo=" + str(repo.get("full_name")) + " error=" + str(iss.get("error")))
                     continue
                 for i in iss["issues"]:
                     raw = str(i.get("created_at", ""))
@@ -353,6 +358,8 @@ def collect_all(cfg, source="all", month=None, year=None, tz_offset=8, repo_filt
             c2 = sub_cfg(cfg, "dockerhub", acc)
             repos = dh_client.list_repos(c2)
             if repos.get("error"):
+                print("DH ERROR: " + str(repos.get("error")) + " " + str(repos.get("body", ""))[:200] + " account=" + str(acc["name"]))
+                failed.append("DH list_repos account=" + str(acc["name"]) + " error=" + str(repos.get("error")))
                 continue
             for repo in repos["repos"]:
                 if repo_filter and str(repo.get("name", "")).lower() != str(repo_filter).lower() and (str(repo.get("namespace", "")) + "/" + str(repo.get("name", ""))).lower() != str(repo_filter).lower():
@@ -361,6 +368,9 @@ def collect_all(cfg, source="all", month=None, year=None, tz_offset=8, repo_filt
                 name = repo.get("name")
                 full = str(ns) + "/" + str(name)
                 cres = dh_client.list_repo_comments(c2, ns, name)
+                if cres.get("error"):
+                    print("DH ERROR: " + str(cres.get("error")) + " " + str(cres.get("body", ""))[:200] + " repo=" + full)
+                    failed.append("DH list_repo_comments repo=" + full + " error=" + str(cres.get("error")))
                 comments = cres.get("comments", []) if not cres.get("error") else []
                 for c in comments:
                     raw = str(c.get("created_at", ""))
@@ -369,6 +379,10 @@ def collect_all(cfg, source="all", month=None, year=None, tz_offset=8, repo_filt
                     items.append({"source": "DH", "account": acc["name"], "repo": full, "datetime": convert_dt(raw, tz_offset), "author": str(c.get("user", "")), "title": "DH comment on " + full, "body": str(c.get("comment", "") or ""), "url": "", "kind": "dh-comment"})
                 if match_date(str(repo.get("last_updated", "")), month, year):
                     items.append({"source": "DH", "account": acc["name"], "repo": full, "datetime": convert_dt(str(repo.get("last_updated", "")), tz_offset), "author": str(ns), "title": "DH repo " + full + " star=" + str(repo.get("star_count")) + " pull=" + str(repo.get("pull_count")), "body": str(repo.get("description", "") or ""), "url": "https://hub.docker.com/r/" + full, "kind": "dh-repo-info"})
+    if failed:
+        print("Failed repos: " + str(len(failed)))
+        for f in failed:
+            print("- " + f)
     return items
 
 def match_label_search(it, label, search):
