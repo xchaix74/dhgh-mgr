@@ -16,7 +16,7 @@
 - Filter in collect_all: month/year on created_at, repo name or full_name, account name.
 
 ### Fetch - DH (app/dh_client.py + app/cli.py collect_all)
-- Auth: PAT cannot be used as Bearer. POST /v2/users/login/ with username + PAT as password, get JWT, use Bearer JWT. JWT cached in one process variable only.
+- Auth: PAT cannot be used as Bearer. POST /v2/users/login/ with username + PAT as password, get JWT, use Bearer JWT. JWT cached in dict keyed by username lowercase. Fixed in v1.1.1 BUG-02, commit 2fe1cd9. Was one global token in v1.1.0.
 - List repos: GET /repositories/{user}/, page_size 100, follow next links until done or max_repo (default 100).
 - List repo comments: GET /repositories/{owner}/{repo}/comments/, page_size 100, ONE page only, no pagination.
 - DH repo-info item: if repo last_updated matches month/year, add one item kind dh-repo-info with star_count, pull_count, description, link to hub.docker.com/r/{ns}/{name}.

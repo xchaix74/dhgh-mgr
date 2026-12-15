@@ -21,7 +21,7 @@
 | # | Bug | File | Status | Commit |
 | --- | --- | --- | --- | --- |
 | 1 | BUG-01 report sort string DD/MM/YYYY wrong chronology | app/report.py | FIXED | 5a7bc7a |
-| 2 | BUG-02 DH JWT cache one global, wrong for multi-account | app/dh_client.py | OPEN | - |
+| 2 | BUG-02 DH JWT cache one global, wrong for multi-account | app/dh_client.py | FIXED | 2fe1cd9 |
 | 3 | BUG-09 health checks first account only | app/cli.py cmd_health | OPEN | - |
 | 4 | BUG-07 wrapper drops --label / --search | issues | OPEN | - |
 
@@ -61,7 +61,7 @@ Each bug is FIXED only when all 4 are true:
 - Code FIXED, commit 5a7bc7a, test PASS 15/12/2026.
 - BUGS-0-110.md BUG-01 marked FIXED. Done.
 - FEATURES.md line 33 still says "string sort, NOT parsed datetime sort". Must change to parsed datetime sort.
-  Do this as docs follow-up for BUG-01, one commit, before starting BUG-02.
+  Done in fb2aabd + ef8c810.
 - README.md What it does: check sort line, fix if it says string sort.
 
 ## Exit criteria for v1.1.1
