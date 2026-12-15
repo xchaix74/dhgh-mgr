@@ -6,14 +6,16 @@
 
 import requests
 
-_CACHED_TOKEN = None
+_CACHED_TOKENS = {}
 
 def get_bearer_token(cfg):
-    global _CACHED_TOKEN
-    if _CACHED_TOKEN:
-        return _CACHED_TOKEN
+    # BUG-02 fix: JWT cache is a dict keyed by username, not one global token.
+    # Was: one _CACHED_TOKEN for all accounts, 2nd account got 1st account JWT.
     base = cfg["dockerhub"].get("api_base", "https://hub.docker.com/v2")
     user = cfg["user"]["dockerhub_username"]
+    key = str(user or "").strip().lower()
+    if key in _CACHED_TOKENS:
+        return _CACHED_TOKENS[key]
     pat = str(cfg["dockerhub"].get("token", ""))
     if not pat or "ISI_TOKEN" in pat:
         return ""
@@ -21,7 +23,8 @@ def get_bearer_token(cfg):
     if r.status_code != 200:
         return ""
     tok = r.json().get("token", "")
-    _CACHED_TOKEN = tok
+    if tok:
+        _CACHED_TOKENS[key] = tok
     return tok
 
 def dh_headers(cfg):
