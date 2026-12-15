@@ -267,7 +267,6 @@ def cmd_health(args, cfg):
                     ok = False
                 else:
                     print("OK - " + label + " API " + acc["name"] + " reachable, repos=" + str(len(res.get("repos", []))))
-                break
         except Exception as e:
             print("FAIL - " + label + " API exception=" + str(e)[:100])
             ok = False
