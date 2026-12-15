@@ -30,7 +30,7 @@
 - fetch --all is parsed but NOT used. It changes nothing.
 
 ### Report (app/report.py)
-- Sort: string sort by account, then source, then repo, then datetime string. Datetime string sort, NOT parsed datetime sort, except dedup main pick below.
+- Sort: parsed datetime sort by account, then source, then repo, then parsed datetime (parse_dt). Fixed in v1.1.1 BUG-01, commit 5a7bc7a. Was string sort in v1.1.0, DD/MM/YYYY sorted wrong.
 - Dedup: group by repo lowercase + normalized title + normalized body. Normalized = lowercase, strip, collapse spaces.
 - Dedup main: earliest datetime wins, using parsed datetime from MYT string. Others go to also_seen.
 - also_seen: only items that have a URL. DH comments have empty URL, so they never appear in also_seen.
