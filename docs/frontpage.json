@@ -1,9 +1,9 @@
 {
-  "project": "gh-dh-issues",
+  "project": "dhgh-mgr",
   "shared": {
-    "name": "gh-dh-issues",
+    "name": "dhgh-mgr",
     "description": "cli tool fetching gh and docker hub feedback into a markdown report",
-    "homepage": "https://hub.docker.com/r/xchaix74/gh-dh-issues",
+    "homepage": "https://hub.docker.com/r/xchaix74/dhgh-mgr",
     "overview_file": "README.md",
     "topics": [
       "cli",

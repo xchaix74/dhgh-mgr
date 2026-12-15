@@ -1,4 +1,4 @@
-# gh-dh-issues - CLI
+# dhgh-mgr - CLI
 # Code in English, chat in BM.
 # Usage:
 #   python -m app.cli fetch -s dh -m dec -y 2026 --tz +8
@@ -148,7 +148,7 @@ def mask_token(token):
     return "token present, length=" + str(len(t))
 
 def cmd_account_list(args, cfg):
-    print("gh-dh-issues 1.1.0 - ACCOUNT LIST")
+    print("dhgh-mgr 1.1.0 - ACCOUNT LIST")
     has_block = bool(cfg.get("accounts"))
     print("accounts block: " + ("yes" if has_block else "no (using legacy single account)"))
     for kind in ("github", "dockerhub"):
@@ -191,7 +191,7 @@ def cmd_account_add(args, cfg):
     if not found:
         cfg["accounts"][kind].append({"name": name, "token": token})
     save_config(cfg)
-    print("gh-dh-issues 1.1.0 - ACCOUNT ADD")
+    print("dhgh-mgr 1.1.0 - ACCOUNT ADD")
     print(("Updated" if found else "Added") + " account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("Token saved to config.yaml, value hidden. " + mask_token(token))
     print("DONE - account add OK")
@@ -213,7 +213,7 @@ def cmd_account_remove(args, cfg):
         print("ERROR: account not found in accounts block: " + name)
         return 1
     save_config(cfg)
-    print("gh-dh-issues 1.1.0 - ACCOUNT REMOVE")
+    print("dhgh-mgr 1.1.0 - ACCOUNT REMOVE")
     print("Removed account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("DONE - account remove OK")
     return 0
@@ -222,7 +222,7 @@ def cmd_account_remove(args, cfg):
 def cmd_health(args, cfg):
     # Health check: config + token presence + output writable + GH/DH API reachable.
     # Never prints token values. Shows length only.
-    print("gh-dh-issues 1.1.0 - HEALTH")
+    print("dhgh-mgr 1.1.0 - HEALTH")
     ok = True
     # Check 1: config file exists
     cfg_path = config_path()
@@ -280,7 +280,7 @@ def cmd_list(args, cfg):
     list_label = str(getattr(args, "label", "") or "").lower().strip()
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     account_filter = getattr(args, "account", None)
-    print("gh-dh-issues 1.1.0 - LIST")
+    print("dhgh-mgr 1.1.0 - LIST")
     print("source: " + src + " account=" + str(account_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     if src in ("GH", "all"):
         for acc in get_accounts(cfg, "github"):
@@ -408,7 +408,7 @@ def cmd_fetch(args, cfg):
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     repo_filter = getattr(args, "repo", None)
     account_filter = getattr(args, "account", None)
-    print("gh-dh-issues 1.1.0 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
+    print("dhgh-mgr 1.1.0 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     items = collect_all(cfg, source=src, month=month, year=year, tz_offset=tz_offset, repo_filter=repo_filter, account_filter=account_filter)
     label = getattr(args, "label", None)
     search = getattr(args, "search", None)
@@ -423,7 +423,7 @@ def cmd_fetch(args, cfg):
 
 def cmd_status_list(args, cfg):
     data = status_store.load_status(cfg)
-    print("gh-dh-issues 1.1.0 - STATUS LIST")
+    print("dhgh-mgr 1.1.0 - STATUS LIST")
     if not data:
         print("No status entries yet. New groups default to planned.")
     for k in sorted(data.keys()):
@@ -448,7 +448,7 @@ def cmd_status_set(args, cfg):
     if err:
         print(err)
         return 1
-    print("gh-dh-issues 1.1.0 - STATUS SET")
+    print("dhgh-mgr 1.1.0 - STATUS SET")
     print("repo=" + repo + " title=" + title + " status=" + st.lower().strip())
     print("Saved: " + str(path))
     print("DONE - status set OK")
@@ -470,7 +470,7 @@ def cmd_manifest_build(args, cfg):
         print("FIX 2: Or write manifest manually - format + sample here: docs/frontpage.sample.json")
         print("FIX 3: Then run: ./issues manifest push --source all --file ./docs/frontpage.json")
         return 1
-    print("gh-dh-issues - MANIFEST BUILD")
+    print("dhgh-mgr - MANIFEST BUILD")
     print("Wrote: " + out)
     print("Project: " + str(data.get("project")))
     print("Description: " + str(data.get("shared", {}).get("description")))
@@ -505,7 +505,7 @@ def cmd_manifest_push(args, cfg):
     data = manifest.load_manifest(fpath)
     res = manifest.resolve_manifest(data, root)
     errs = manifest.validate_manifest(res)
-    print("gh-dh-issues - MANIFEST PUSH source=" + src + " dry_run=" + str(dry))
+    print("dhgh-mgr - MANIFEST PUSH source=" + src + " dry_run=" + str(dry))
     print("Name: " + res.get("name"))
     print("Description: " + res.get("description"))
     print("Homepage: " + res.get("homepage"))
@@ -574,7 +574,7 @@ def cmd_manifest_push(args, cfg):
     return 0
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="gh-dh-issues")
+    parser = argparse.ArgumentParser(prog="dhgh-mgr")
     sub = parser.add_subparsers(dest="command", required=True)
     p_list = sub.add_parser("list", help="list repos")
     p_list.add_argument("--source", "-s", default="all")

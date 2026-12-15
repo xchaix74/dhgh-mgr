@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 
-LABEL project="gh-dh-issues"
+LABEL project="dhgh-mgr"
 LABEL version="1.1.0"
 
 WORKDIR /app

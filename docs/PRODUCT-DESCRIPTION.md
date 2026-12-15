@@ -1,4 +1,4 @@
-# gh-dh-issues - Product Description
+# dhgh-mgr - Product Description
 
 ## Purpose
 

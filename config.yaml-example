@@ -1,4 +1,4 @@
-# gh-dh-issues - Config EXAMPLE (mockup data only)
+# dhgh-mgr - Config EXAMPLE (mockup data only)
 # Code and docs in English, chat in BM.
 # This file is a filled example so you can copy-paste and edit.
 # DO NOT use these values. They are FAKE sample values, not real tokens.
@@ -10,7 +10,7 @@
 # Keys listed here are the ONLY keys code reads. Do not add other keys, code ignores them.
 
 project:
-  name: gh-dh-issues
+  name: dhgh-mgr
   version: 1.1.1
 
 user:

@@ -4,21 +4,21 @@
 if [ "$1" = "manifest" ]; then
   exec python3 -m app.cli "$@"
 fi
-# issues - short wrapper for gh-dh-issues
-ROOT="/opt/04-my-apps/gh-dh-issues"
+# dhgh-mgr - short wrapper for dhgh-mgr
+ROOT="/opt/04-my-apps/dhgh-mgr"
 mkdir -p "$ROOT/output"
 # Account commands need write access to config.yaml, so they use rw mount.
 # list / fetch / report keep ro mount, they never write config.yaml.
 if [ "$1" = "health" ] || [ "$1" = "status" ]; then
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" gh-dh-issues:1.1.0 "$@"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.1.0 "$@"
   exit $?
 fi
 if [ "$1" = "account" ]; then
   if [ "$2" = "add" ]; then
     # -i -t so getpass prompt works when --token is omitted
-    docker run --rm -it -v "$ROOT/config.yaml:/app/config.yaml" gh-dh-issues:1.1.0 "$@"
+    docker run --rm -it -v "$ROOT/config.yaml:/app/config.yaml" dhgh-mgr:1.1.0 "$@"
   else
-    docker run --rm -v "$ROOT/config.yaml:/app/config.yaml" gh-dh-issues:1.1.0 "$@"
+    docker run --rm -v "$ROOT/config.yaml:/app/config.yaml" dhgh-mgr:1.1.0 "$@"
   fi
   exit $?
 fi
@@ -43,15 +43,15 @@ while [ $# -gt 0 ]; do
     --label) LABEL="$2"; shift 2 ;;
     --search) SEARCH="$2"; shift 2 ;;
     --all) shift ;;
-    *) echo "issues: unknown arg: $1"; shift ;;
+    *) echo "dhgh-mgr: unknown arg: $1"; shift ;;
   esac
 done
-echo "issues: cmd=$CMD source=$SOURCE month=$MONTH year=$YEAR repo=$REPO account=$ACCOUNT label=$LABEL search=$SEARCH tz=$TZ"
+echo "dhgh-mgr: cmd=$CMD source=$SOURCE month=$MONTH year=$YEAR repo=$REPO account=$ACCOUNT label=$LABEL search=$SEARCH tz=$TZ"
 if [ "$CMD" = "list" ]; then
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" gh-dh-issues:1.1.0 list -s "$SOURCE" --tz "$TZ" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" dhgh-mgr:1.1.0 list -s "$SOURCE" --tz "$TZ" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
 elif [ "$CMD" = "report" ]; then
   # report parser has NO --label / --search. Do NOT pass them, CLI would error. See BUG-07 note.
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" gh-dh-issues:1.1.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.1.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT"
 else
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" gh-dh-issues:1.1.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.1.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
 fi

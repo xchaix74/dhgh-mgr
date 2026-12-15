@@ -1,4 +1,4 @@
-# gh-dh-issues - Group status store
+# dhgh-mgr - Group status store
 # Code in English, chat in BM.
 
 import json

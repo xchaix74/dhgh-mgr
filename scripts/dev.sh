@@ -1,14 +1,14 @@
 #!/bin/bash
-# gh-dh-issues - dev.sh install
+# dhgh-mgr - dev.sh install
 # Code in English, chat in BM.
 # Usage: ./scripts/dev.sh install
 # CG support: optional. If CG is healthy, use CG cache for wheels.
 # If CG is down, fall back to internet. Build must PASS in both cases.
 
 # CONFIG - EDIT ONLY THIS BLOCK
-IMAGE_NAME="gh-dh-issues"
+IMAGE_NAME="dhgh-mgr"
 IMAGE_TAG="1.1.0"
-CONTAINER_NAME="gh-dh-issues"
+CONTAINER_NAME="dhgh-mgr"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CG_URL="${CG_URL:-http://127.0.0.1:8440}"
 CG_HEALTH_PATH="${CG_HEALTH_PATH:-/health}"
@@ -22,7 +22,7 @@ if [ "$1" != "install" ]; then
   exit 1
 fi
 
-echo "=== gh-dh-issues install ==="
+echo "=== dhgh-mgr install ==="
 echo "ROOT: $ROOT"
 echo "IMAGE: $IMAGE_NAME:$IMAGE_TAG"
 

@@ -1,9 +1,9 @@
 {
-  "project": "gh-dh-issues",
+  "project": "dhgh-mgr",
   "shared": {
-    "name": "gh-dh-issues",
+    "name": "dhgh-mgr",
     "description": "CLI that collects GH + Docker Hub feedback into one numbered report.",
-    "homepage": "https://hub.docker.com/r/xchaix74/gh-dh-issues",
+    "homepage": "https://hub.docker.com/r/xchaix74/dhgh-mgr",
     "overview_file": "README.md",
     "topics": ["cli", "docker", "github", "docker-hub", "feedback", "python"],
     "license": "GFGF-2GF"

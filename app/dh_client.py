@@ -1,4 +1,4 @@
-# gh-dh-issues - Docker Hub client
+# dhgh-mgr - Docker Hub client
 # Code in English, chat in BM.
 # Nota: DH tiada Issues. Yang ada cuma repo list, repo detail, dan komen repo.
 # Nota DH auth: PAT tidak boleh guna terus sebagai Bearer.
@@ -29,7 +29,7 @@ def get_bearer_token(cfg):
 
 def dh_headers(cfg):
     tok = get_bearer_token(cfg)
-    h = {"User-Agent": "gh-dh-issues-1.1.0"}
+    h = {"User-Agent": "dhgh-mgr-1.1.0"}
     if tok:
         h["Authorization"] = "Bearer " + tok
     return h

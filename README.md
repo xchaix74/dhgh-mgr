@@ -1,4 +1,4 @@
-# gh-dh-issues
+# dhgh-mgr
 
 Docker + Python CLI that collects GH and Docker Hub user feedback into one numbered report for an AI team.
 
@@ -106,8 +106,8 @@ dev.sh does: capture old image, build, prune dangling plus builder, test list pl
 
 ## Docker Hub
 
-Image: xchaix74/gh-dh-issues:1.1.0 and xchaix74/gh-dh-issues:latest
-docker pull xchaix74/gh-dh-issues:1.1.0
+Image: xchaix74/dhgh-mgr:1.1.0 and xchaix74/dhgh-mgr:latest
+docker pull xchaix74/dhgh-mgr:1.1.0
 
 ## Docs
 

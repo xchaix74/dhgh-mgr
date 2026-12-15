@@ -1,4 +1,4 @@
-# gh-dh-issues - Report builder
+# dhgh-mgr - Report builder
 # Code in English, chat in BM.
 
 import csv
@@ -70,7 +70,7 @@ def build_report(cfg, items):
     fname = "feedback-" + ts + ".md"
     fpath = os.path.join(out_folder, fname)
     lines = []
-    lines.append("# gh-dh-issues - Feedback Report")
+    lines.append("# dhgh-mgr - Feedback Report")
     lines.append("")
     lines.append("Generated: " + myt_now_str())
     lines.append("Sorted by: Account > GH / DH > repo > datetime")

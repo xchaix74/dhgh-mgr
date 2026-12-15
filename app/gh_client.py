@@ -1,4 +1,4 @@
-# gh-dh-issues - GitHub client
+# dhgh-mgr - GitHub client
 # Code in English, chat in BM.
 
 import requests
@@ -8,7 +8,7 @@ def gh_headers(token):
         "Authorization": "Bearer " + str(token),
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "gh-dh-issues-1.1.0",
+        "User-Agent": "dhgh-mgr-1.1.0",
     }
 
 def list_repos(cfg):

@@ -1,4 +1,4 @@
-# gh-dh-issues - manifest build and push
+# dhgh-mgr - manifest build and push
 # Code in English, chat in BM.
 # Build reads README.md + config.yaml usernames only + git remote + Dockerfile.
 # Push reads frontpage.json shared block only. No token is ever written to manifest.
@@ -153,7 +153,7 @@ def build_manifest_multi(root, output_path, cfg):
     remote = _run_git_remote(root)
     _, repo = _parse_github_remote(remote)
     if not repo:
-        repo = "gh-dh-issues"
+        repo = "dhgh-mgr"
     homepage = "https://hub.docker.com/r/" + dh_user + "/" + repo if dh_user else ""
     results = []
     for model in candidates:

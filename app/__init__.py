@@ -1,1 +1,1 @@
-# gh-dh-issues package
+# dhgh-mgr package

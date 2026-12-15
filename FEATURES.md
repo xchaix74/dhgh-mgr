@@ -1,4 +1,4 @@
-# gh-dh-issues - FEATURES by Version
+# dhgh-mgr - FEATURES by Version
 
 # Code in English, chat in BM.
 # Truth rule: only what the source code in this repo actually does.
@@ -106,10 +106,10 @@
 - fetch: docker run, config.yaml ro, output mounted, passes -s / -m / -y / --tz / -r / -a / --label / --search. Fixed in v1.1.1 BUG-07, commit 28c27d9.
 - report: docker run, config.yaml ro, output mounted, passes -s / -m / -y / --tz / -r / -a only. Does NOT pass --label / --search, report parser has no those flags.
 - Unknown arg: prints issues: unknown arg, skips it, continues.
-- Image tag in wrapper: gh-dh-issues:1.1.0.
+- Image tag in wrapper: dhgh-mgr:1.1.0.
 
 ### Docker + install (Dockerfile, scripts/dev.sh, requirements.txt)
-- Base: python:3.12-slim. LABEL project gh-dh-issues, version 1.1.0. WORKDIR /app. COPY requirements.txt, pip install --no-cache-dir. COPY app. ENTRYPOINT python -m app.cli.
+- Base: python:3.12-slim. LABEL project dhgh-mgr, version 1.1.0. WORKDIR /app. COPY requirements.txt, pip install --no-cache-dir. COPY app. ENTRYPOINT python -m app.cli.
 - Deps only 2: requests==2.32.3, pyyaml==6.0.2. No other deps.
 - dev.sh install only. CONFIG block only: IMAGE_NAME, IMAGE_TAG 1.1.0, CONTAINER_NAME, ROOT, CG_URL default http://127.0.0.1:8440, CG_HEALTH_PATH /health.
 - CG decided ONCE at start, locked until finish. If CG healthy, pre-fetch wheels via tools/cg-fetch.py best effort, never fail build. Else internet fallback. Build must PASS in both cases.
