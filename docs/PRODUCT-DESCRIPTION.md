@@ -67,7 +67,7 @@ Collect GH and Docker Hub user feedback into one numbered report for an AI team,
 ## Docker Compose
 
 - Service: gh-dh-issues
-- Image: gh-dh-issues:1.0.0
+- Image: gh-dh-issues:1.1.0
 - Profiles: ondemand
 - Restart: no
 - No ports

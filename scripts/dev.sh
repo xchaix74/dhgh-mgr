@@ -7,7 +7,7 @@
 
 # CONFIG - EDIT ONLY THIS BLOCK
 IMAGE_NAME="gh-dh-issues"
-IMAGE_TAG="1.0.0"
+IMAGE_TAG="1.1.0"
 CONTAINER_NAME="gh-dh-issues"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CG_URL="${CG_URL:-http://127.0.0.1:8440}"

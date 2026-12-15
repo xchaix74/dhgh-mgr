@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 
 LABEL project="gh-dh-issues"
-LABEL version="1.0.0"
+LABEL version="1.1.0"
 
 WORKDIR /app
 

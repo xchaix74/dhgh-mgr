@@ -147,7 +147,7 @@ def mask_token(token):
     return "token present, length=" + str(len(t))
 
 def cmd_account_list(args, cfg):
-    print("gh-dh-issues 1.0.0 - ACCOUNT LIST")
+    print("gh-dh-issues 1.1.0 - ACCOUNT LIST")
     has_block = bool(cfg.get("accounts"))
     print("accounts block: " + ("yes" if has_block else "no (using legacy single account)"))
     for kind in ("github", "dockerhub"):
@@ -190,7 +190,7 @@ def cmd_account_add(args, cfg):
     if not found:
         cfg["accounts"][kind].append({"name": name, "token": token})
     save_config(cfg)
-    print("gh-dh-issues 1.0.0 - ACCOUNT ADD")
+    print("gh-dh-issues 1.1.0 - ACCOUNT ADD")
     print(("Updated" if found else "Added") + " account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("Token saved to config.yaml, value hidden. " + mask_token(token))
     print("DONE - account add OK")
@@ -212,7 +212,7 @@ def cmd_account_remove(args, cfg):
         print("ERROR: account not found in accounts block: " + name)
         return 1
     save_config(cfg)
-    print("gh-dh-issues 1.0.0 - ACCOUNT REMOVE")
+    print("gh-dh-issues 1.1.0 - ACCOUNT REMOVE")
     print("Removed account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("DONE - account remove OK")
     return 0
@@ -221,7 +221,7 @@ def cmd_account_remove(args, cfg):
 def cmd_health(args, cfg):
     # Health check: config + token presence + output writable + GH/DH API reachable.
     # Never prints token values. Shows length only.
-    print("gh-dh-issues 1.0.0 - HEALTH")
+    print("gh-dh-issues 1.1.0 - HEALTH")
     ok = True
     # Check 1: config file exists
     cfg_path = config_path()
@@ -278,7 +278,7 @@ def cmd_list(args, cfg):
     src = norm_source(args.source)
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     account_filter = getattr(args, "account", None)
-    print("gh-dh-issues 1.0.0 - LIST")
+    print("gh-dh-issues 1.1.0 - LIST")
     print("source: " + src + " account=" + str(account_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     if src in ("GH", "all"):
         for acc in get_accounts(cfg, "github"):
@@ -371,7 +371,7 @@ def cmd_fetch(args, cfg):
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     repo_filter = getattr(args, "repo", None)
     account_filter = getattr(args, "account", None)
-    print("gh-dh-issues 1.0.0 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
+    print("gh-dh-issues 1.1.0 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     items = collect_all(cfg, source=src, month=month, year=year, tz_offset=tz_offset, repo_filter=repo_filter, account_filter=account_filter)
     print("Total quoted items: " + str(len(items)))
     fpath = build_report(cfg, items)
