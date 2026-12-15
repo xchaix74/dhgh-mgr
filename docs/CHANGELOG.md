@@ -245,3 +245,9 @@
 ## 15/12/2026 16:45:00 MYT (Tuesday) - Manifest Dead Code Fix DONE, Test PASS
 - app/manifest.py: removed 4 dead lines after return in _parse_github_remote, m undefined.
 - Test: GH URL -> ('xchaix74', 'gh-dh-issues'), non-GH -> ('', ''). PASS.
+
+## 15/12/2026 16:55:00 MYT (Tuesday) - 1.1.0 Rebuild + DH Push + Tag Move DONE
+- Rebuild ./scripts/dev.sh install PASS, image 799135eaf203, list GH 12 DH 13 OK, health HEALTHY.
+- DH push 1.1.0 + latest, digest sha256:2a2d6f51261e74fa9388952ec460da4a17d320569e36f87de3f56f82943dfa1b size 856.
+- GH tag 1.1.0 moved from 35be89c to 5198f72 HEAD, includes No.2 + No.3 + No.4 + manifest fix.
+- Remaining: DH category manual Developer Tools in DH web only.

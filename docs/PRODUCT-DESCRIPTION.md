@@ -166,3 +166,10 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 ## 15/12/2026 - Manifest Dead Code Fix DONE, Test PASS
 - app/manifest.py _parse_github_remote: removed 4 dead lines after return. Old: repo = m.group(2) + .git strip + return m.group(1), repo. m undefined, never reached, would crash NameError if reached.
 - Test: GH URL -> ('xchaix74', 'gh-dh-issues'), non-GH -> ('', ''). PASS.
+
+## 15/12/2026 - 1.1.0 Rebuild + DH Push + Tag Move DONE
+- Rebuild: ./scripts/dev.sh install, CG NOT AVAILABLE fallback internet, BUILD DONE, image 799135eaf203 replaces 9dab048601d0.
+- Test in Docker: list GH 12 DH 13 OK, account list OK token length only, health HEALTHY.
+- DH push: xchaix74/gh-dh-issues:1.1.0 + latest, digest sha256:2a2d6f51261e74fa9388952ec460da4a17d320569e36f87de3f56f82943dfa1b size 856, both same.
+- GH tag move: tag 1.1.0 deleted from 35be89c, recreated at 5198f72 HEAD main, pushed. Tag now includes No.2 + No.3 + No.4 + manifest fix.
+- Remaining for 1.1.0 close: DH category manual Developer Tools in DH web only.
