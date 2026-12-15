@@ -105,3 +105,16 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - DH push 15/12/2026 15:15 MYT: xchaix74/gh-dh-issues:1.1.0 + latest, both digest sha256:9dab048601d01c79dfc604b0680573ba60562c97ad8b9f45c40bb16c4ad6e84e, size 856.
 - GH push + tag 1.1.0 NOT DONE yet. DH category manual Developer Tools NOT DONE yet.
 - v1.1.0 NOT closed yet. Remaining: GH push + tag, DH category manual, audience decision note, No.2 dedup, No.3 status, No.4 export + search, manifest.py dead code fix.
+
+## 15/12/2026 - GH Push + Tag 1.1.0 DONE
+- GH push 15/12/2026 15:25 MYT: git push origin main, f0eb27b..35be89c main -> main, 33 objects.
+- GH tag: git tag 1.1.0, git push origin 1.1.0, new tag 1.1.0 -> 1.1.0.
+- DH + GH both DONE for 1.1.0 code + image.
+- Remaining for 1.1.0 close: DH category manual Developer Tools, audience decision note in PRODUCT-DESCRIPTION, No.2 dedup, No.3 status, No.4 export + search, manifest.py dead code fix.
+
+## 15/12/2026 - Audience Decision: Single User Owner Only, CLI Only, No HA
+- Audience: single user, owner only. One person only runs this tool, via PuTTY / SSH, on-demand, when owner wants it.
+- Not multi-user. No 10 people pressing fetch at same time. No other user competing. No outsider stealing token.
+- Mode: CLI only for v1.1.0. CLI = run, finish, die. No daemon, no always-on server, no HA.
+- HA vs Sablier vs CLI: HA and Sablier are NOT used by this app itself. This app does not stay awake. LCW handles HTTP serving to internet if needed. This app stays CLI, LCW is the one that serves HTTP.
+- Token safety follows single-user rule: config.yaml stays on host, mounted read-only / read-write at runtime, never baked into Docker image, never committed to GH.

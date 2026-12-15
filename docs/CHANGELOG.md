@@ -189,3 +189,14 @@
 - DH push: docker push xchaix74/gh-dh-issues:1.1.0 + latest, both digest sha256:9dab048601d01c79dfc604b0680573ba60562c97ad8b9f45c40bb16c4ad6e84e, size 856.
 - GH push + tag 1.1.0 NOT DONE yet. DH category manual Developer Tools NOT DONE yet.
 - v1.1.0 NOT closed yet. Remaining: GH push + tag, DH category manual, audience decision note, No.2 dedup, No.3 status, No.4 export + search, manifest.py dead code fix.
+
+## 15/12/2026 15:25:00 MYT (Tuesday) - GH Push + Tag 1.1.0 DONE
+- GH push: git push origin main, f0eb27b..35be89c main -> main, 33 objects.
+- GH tag: git tag 1.1.0, git push origin 1.1.0, new tag 1.1.0 -> 1.1.0.
+- DH + GH both DONE for 1.1.0 code + image.
+- Remaining for 1.1.0 close: DH category manual Developer Tools, audience decision note in PRODUCT-DESCRIPTION, No.2 dedup, No.3 status, No.4 export + search, manifest.py dead code fix.
+
+## 15/12/2026 15:35:00 MYT (Tuesday) - Audience Decision Recorded
+- Audience decision recorded in PRODUCT-DESCRIPTION: single user owner only, via PuTTY / SSH, on-demand.
+- Mode: CLI only for v1.1.0, run finish die, no daemon, no HA. HA / Sablier not used by this app. LCW handles HTTP serving to internet if needed.
+- Token safety follows single-user rule: config.yaml on host, runtime mount only, never baked into image, never committed.
