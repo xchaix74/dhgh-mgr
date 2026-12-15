@@ -1,6 +1,8 @@
 # gh-dh-issues - Report builder
 # Code in English, chat in BM.
 
+import csv
+import json
 import os
 from datetime import datetime, timezone
 
@@ -99,6 +101,7 @@ def build_report(cfg, items):
         if g["count"] > 1:
             dup = " [x" + str(g["count"]) + " same feedback]"
         st = status_store.get_status_for(cfg, status_data, it.get("repo", ""), it.get("title", ""), it.get("body", ""))
+        g["status"] = st
         lines.append(str(n) + ". [" + str(it.get("datetime", "")) + "] [" + str(it.get("kind", "")) + "] " + str(it.get("author", "")) + " - " + str(it.get("title", "")) + dup + " [status: " + st + "]")
         lines.append("")
         body = str(it.get("body", "")).strip()
@@ -121,4 +124,33 @@ def build_report(cfg, items):
         n += 1
     with open(fpath, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
+    # No.4 export: same timestamp .json + .csv, one row per group
+    base = fpath[:-3] if fpath.endswith(".md") else fpath
+    jpath = base + ".json"
+    cpath = base + ".csv"
+    jdata = []
+    for idx, g in enumerate(groups, start=1):
+        it = g["main"]
+        jdata.append({
+            "nombor": idx,
+            "datetime": str(it.get("datetime", "")),
+            "source": str(it.get("source", "")),
+            "account": account_of(it),
+            "repo": str(it.get("repo", "")),
+            "kind": str(it.get("kind", "")),
+            "author": str(it.get("author", "")),
+            "title": str(it.get("title", "")),
+            "body": str(it.get("body", "") or ""),
+            "count": int(g["count"]),
+            "status": str(g.get("status", "planned")),
+            "url": str(it.get("url", "") or ""),
+            "also_seen": [{"datetime": str(o.get("datetime", "")), "source": str(o.get("source", "")), "url": str(o.get("url", "") or "")} for o in g["items"] if o is not it],
+        })
+    with open(jpath, "w", encoding="utf-8") as f:
+        json.dump({"generated": myt_now_str(), "total_groups": len(groups), "raw_total": raw_total, "groups": jdata}, f, ensure_ascii=False, indent=2)
+    with open(cpath, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["nombor", "datetime", "source", "repo", "kind", "author", "title", "count", "status", "url"])
+        for row in jdata:
+            w.writerow([row["nombor"], row["datetime"], row["source"], row["repo"], row["kind"], row["author"], row["title"], row["count"], row["status"], row["url"]])
     return fpath

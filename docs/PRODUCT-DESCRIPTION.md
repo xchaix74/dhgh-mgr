@@ -149,3 +149,16 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - Bug found: duplicate health parser, status patch added second health parser. Fixed: removed duplicate, health stays single.
 - Breaking change: status is NO LONGER alias for health. health stays as health, status is now group status.
 - Test data cleaned: output/status.json + 3 fake feedback test files removed after test.
+
+## 15/12/2026 - No.4 Export + Search Detail Design
+- Export: fetch writes 3 files same timestamp: .md + .json + .csv. JSON = list of groups with dedup count + status + all links. CSV = one row per group: nombor, datetime, source, repo, kind, author, title, count, status, url.
+- Search: CLI fetch / list add --label and --search. --label filters by kind substring, example issue, dh-repo-info. --search filters substring in title + body, case-insensitive.
+- Filter applies BEFORE dedup, so Total groups follows filtered result.
+- JSON / CSV are runtime output in output/, NOT committed, same rule as report .md.
+
+## 15/12/2026 - No.4 Export + Search DONE, Test PASS
+- Export: build_report writes .md + .json + .csv same timestamp. JSON = groups with count + status + also_seen. CSV = one row per group, columns nombor, datetime, source, repo, kind, author, title, count, status, url.
+- Search: fetch --label filters kind substring, --search filters title + body substring case-insensitive, filter BEFORE dedup. list --search filters repo name.
+- Test fake 2 items: JSON count + status correct, CSV 2 rows, SEARCH malay True/False correct, LABEL issue True, dh-repo-info False. PASS.
+- Bug found: list --label --search args added but cmd_list not using them. Fixed: list --search filters repo name.
+- Cleanup: test files feedback-20261215-075455.md/.json/.csv removed.

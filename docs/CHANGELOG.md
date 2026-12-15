@@ -228,3 +228,16 @@
 - Test: planned -> doing -> done persists across rebuild, CLI list / set PASS.
 - Fix: duplicate health parser removed. Breaking: status no longer alias for health.
 - Cleanup: fake status.json + 3 fake feedback test files removed.
+
+## 15/12/2026 16:25:00 MYT (Tuesday) - No.4 Export + Search Design Recorded
+- Export: fetch writes .md + .json + .csv same timestamp. JSON = groups with dedup count + status + all links. CSV = one row per group.
+- Search: CLI fetch / list add --label (kind substring) + --search (title + body substring, case-insensitive).
+- Filter applies BEFORE dedup, Total groups follows filtered result.
+- JSON / CSV are runtime output in output/, NOT committed.
+
+## 15/12/2026 16:35:00 MYT (Tuesday) - No.4 Export + Search DONE, Test PASS
+- app/report.py: build_report writes .md + .json + .csv same timestamp, JSON groups with count + status + also_seen, CSV one row per group.
+- app/cli.py: fetch --label + --search filter before dedup, list --search filters repo name.
+- Test fake 2 items: JSON / CSV correct, SEARCH / LABEL filter correct. PASS.
+- Fix: list --search now wired, was args only.
+- Cleanup: test files feedback-20261215-075455.md/.json/.csv removed.

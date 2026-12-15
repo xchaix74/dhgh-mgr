@@ -277,6 +277,7 @@ def cmd_health(args, cfg):
 
 def cmd_list(args, cfg):
     src = norm_source(args.source)
+    list_search = str(getattr(args, "search", "") or "").lower().strip()
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     account_filter = getattr(args, "account", None)
     print("gh-dh-issues 1.1.0 - LIST")
@@ -291,8 +292,11 @@ def cmd_list(args, cfg):
             if res.get("error"):
                 print("GH ERROR: " + str(res.get("error")) + " " + str(res.get("body", ""))[:200])
             else:
-                print("GH repos: " + str(len(res["repos"])))
-                for r in res["repos"]:
+                repos = res["repos"]
+                if list_search:
+                    repos = [r for r in repos if list_search in str(r.get("full_name", "")).lower()]
+                print("GH repos: " + str(len(repos)) + (" filter search=" + list_search if list_search else ""))
+                for r in repos:
                     print("- " + str(r.get("full_name")) + " | updated: " + convert_dt(str(r.get("updated_at")), tz_offset) + " | private: " + str(r.get("private")))
     if src in ("DH", "all"):
         for acc in get_accounts(cfg, "dockerhub"):
@@ -304,8 +308,11 @@ def cmd_list(args, cfg):
             if res.get("error"):
                 print("DH ERROR: " + str(res.get("error")) + " " + str(res.get("body", ""))[:200])
             else:
-                print("DH repos: " + str(len(res["repos"])))
-                for r in res["repos"]:
+                repos = res["repos"]
+                if list_search:
+                    repos = [r for r in repos if list_search in (str(r.get("namespace", "")) + "/" + str(r.get("name", ""))).lower()]
+                print("DH repos: " + str(len(repos)) + (" filter search=" + list_search if list_search else ""))
+                for r in repos:
                     print("- " + str(r.get("namespace")) + "/" + str(r.get("name")) + " | star: " + str(r.get("star_count")) + " | pull: " + str(r.get("pull_count")) + " | updated: " + convert_dt(str(r.get("last_updated")), tz_offset))
     print("DONE - list OK")
     return 0
@@ -365,6 +372,17 @@ def collect_all(cfg, source="all", month=None, year=None, tz_offset=8, repo_filt
                     items.append({"source": "DH", "account": acc["name"], "repo": full, "datetime": convert_dt(str(repo.get("last_updated", "")), tz_offset), "author": str(ns), "title": "DH repo " + full + " star=" + str(repo.get("star_count")) + " pull=" + str(repo.get("pull_count")), "body": str(repo.get("description", "") or ""), "url": "https://hub.docker.com/r/" + full, "kind": "dh-repo-info"})
     return items
 
+def match_label_search(it, label, search):
+    # label = kind substring, search = title + body substring, case-insensitive
+    if label:
+        if str(label).lower() not in str(it.get("kind", "")).lower():
+            return False
+    if search:
+        hay = (str(it.get("title", "")) + " " + str(it.get("body", ""))).lower()
+        if str(search).lower() not in hay:
+            return False
+    return True
+
 def cmd_fetch(args, cfg):
     src = norm_source(getattr(args, "source", "all"))
     month = getattr(args, "month", None)
@@ -374,6 +392,11 @@ def cmd_fetch(args, cfg):
     account_filter = getattr(args, "account", None)
     print("gh-dh-issues 1.1.0 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     items = collect_all(cfg, source=src, month=month, year=year, tz_offset=tz_offset, repo_filter=repo_filter, account_filter=account_filter)
+    label = getattr(args, "label", None)
+    search = getattr(args, "search", None)
+    if label or search:
+        items = [it for it in items if match_label_search(it, label, search)]
+        print("Filter: label=" + str(label or "") + " search=" + str(search or "") + " filtered items=" + str(len(items)))
     print("Total quoted items: " + str(len(items)))
     fpath = build_report(cfg, items)
     print("Report ready: " + fpath)
@@ -510,6 +533,8 @@ def main(argv=None):
     p_list.add_argument("--source", "-s", default="all")
     p_list.add_argument("--tz", default="+8")
     p_list.add_argument("--account", "-a", default=None)
+    p_list.add_argument("--label", default=None)
+    p_list.add_argument("--search", default=None)
     p_fetch = sub.add_parser("fetch", help="fetch issues and comments + build report")
     p_fetch.add_argument("--all", action="store_true")
     p_fetch.add_argument("--source", "-s", default="all")
@@ -518,6 +543,8 @@ def main(argv=None):
     p_fetch.add_argument("--tz", default="+8")
     p_fetch.add_argument("--repo", "-r", default=None)
     p_fetch.add_argument("--account", "-a", default=None)
+    p_fetch.add_argument("--label", default=None)
+    p_fetch.add_argument("--search", default=None)
     p_report = sub.add_parser("report", help="build MD report")
     p_report.add_argument("--format", default="md")
     p_report.add_argument("--source", "-s", default="all")
