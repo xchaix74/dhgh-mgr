@@ -241,3 +241,7 @@
 - Test fake 2 items: JSON / CSV correct, SEARCH / LABEL filter correct. PASS.
 - Fix: list --search now wired, was args only.
 - Cleanup: test files feedback-20261215-075455.md/.json/.csv removed.
+
+## 15/12/2026 16:45:00 MYT (Tuesday) - Manifest Dead Code Fix DONE, Test PASS
+- app/manifest.py: removed 4 dead lines after return in _parse_github_remote, m undefined.
+- Test: GH URL -> ('xchaix74', 'gh-dh-issues'), non-GH -> ('', ''). PASS.

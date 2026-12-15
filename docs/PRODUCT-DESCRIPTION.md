@@ -162,3 +162,7 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - Test fake 2 items: JSON count + status correct, CSV 2 rows, SEARCH malay True/False correct, LABEL issue True, dh-repo-info False. PASS.
 - Bug found: list --label --search args added but cmd_list not using them. Fixed: list --search filters repo name.
 - Cleanup: test files feedback-20261215-075455.md/.json/.csv removed.
+
+## 15/12/2026 - Manifest Dead Code Fix DONE, Test PASS
+- app/manifest.py _parse_github_remote: removed 4 dead lines after return. Old: repo = m.group(2) + .git strip + return m.group(1), repo. m undefined, never reached, would crash NameError if reached.
+- Test: GH URL -> ('xchaix74', 'gh-dh-issues'), non-GH -> ('', ''). PASS.

@@ -46,10 +46,6 @@ def _parse_github_remote(url):
     if len(parts) < 2:
         return "", ""
     return parts[0], parts[1]
-    repo = m.group(2)
-    if repo.endswith(".git"):
-        repo = repo[:-4]
-    return m.group(1), repo
 
 def load_manifest(path):
     with open(path, "r", encoding="utf-8") as f:
