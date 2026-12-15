@@ -12,7 +12,7 @@ Docker + Python CLI that collects GH and Docker Hub user feedback into one numbe
 - v1.1.0 Dedup: same feedback grouped into 1. Key = repo + normalized title + normalized body. Keep earliest datetime as main. Shows [xN same feedback] + also seen list.
 - v1.1.0 Status: each group has status planned / doing / done. Default planned. Fetch does NOT reset status.
 - v1.1.0 Export: fetch writes .md + .json + .csv same timestamp. JSON = groups with dedup count + status + all links + account + body. CSV = one row per group, columns nombor, datetime, source, repo, kind, author, title, count, status, url. CSV has NO account column and NO body column.
-- v1.1.0 Search: fetch --label filters by kind, --search filters title + body. List --search filters repo name. These two flags only work via python -m app.cli or docker run directly. The ./issues wrapper does NOT pass --label / --search. See Commands below.
+- v1.1.0 Search: fetch --label filters by kind, --search filters title + body. List --search filters repo name. These two flags work via ./issues wrapper too for fetch + list. Fixed in v1.1.1 BUG-07, commit 28c27d9. Report does NOT take them, report parser has no those flags.
 
 ## Quick start
 
@@ -44,7 +44,7 @@ Never commit config.yaml. It is in .gitignore.
 
 ## Commands that need direct CLI, not ./issues wrapper
 
-The ./issues wrapper only passes -s / -m / -y / --tz / -r / -a for fetch and list. It does NOT pass --label / --search / --format.
+The ./issues wrapper passes -s / -m / -y / --tz / -r / -a / --label / --search for fetch and list. It does NOT pass --format. Report does NOT take --label / --search.
 
 python -m app.cli fetch --label issue --search malay
 python -m app.cli fetch --search malay

@@ -23,7 +23,7 @@
 | 1 | BUG-01 report sort string DD/MM/YYYY wrong chronology | app/report.py | FIXED | 5a7bc7a |
 | 2 | BUG-02 DH JWT cache one global, wrong for multi-account | app/dh_client.py | FIXED | 2fe1cd9 |
 | 3 | BUG-09 health checks first account only | app/cli.py cmd_health | FIXED | 60ba75c |
-| 4 | BUG-07 wrapper drops --label / --search | issues | OPEN | - |
+| 4 | BUG-07 wrapper drops --label / --search | issues | FIXED | 28c27d9 |
 
 ### Batch B - Silent loss, do second
 

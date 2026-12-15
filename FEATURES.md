@@ -26,7 +26,7 @@
 - --source gh / dh / all, --month, --year, --tz, --repo, --account.
 - --label: substring match on kind field, case-insensitive. Example kinds: issue state=open, issue-comment, dh-comment, dh-repo-info.
 - --search: substring match on title + body, case-insensitive.
-- Wrapper ./issues does NOT pass --label / --search. Use docker run / python -m app.cli directly for those two flags.
+- Wrapper ./issues DOES pass --label / --search to list + fetch. Fixed in v1.1.1 BUG-07, commit 28c27d9. Report does NOT take them, report parser has no those flags.
 - fetch --all is parsed but NOT used. It changes nothing.
 
 ### Report (app/report.py)
@@ -102,8 +102,9 @@
 - manifest: exec python3 -m app.cli directly, NO docker. Needs local Python + deps + config.yaml in cwd.
 - health / status: docker run, config.yaml ro, output mounted.
 - account: docker run, config.yaml rw. account add uses -it so getpass prompt works.
-- list: docker run, config.yaml ro, NO output mount, passes -s / --tz / -a only.
-- fetch / report: docker run, config.yaml ro, output mounted, passes -s / -m / -y / --tz / -r / -a only. Does NOT pass --label / --search / --format.
+- list: docker run, config.yaml ro, NO output mount, passes -s / --tz / -a / --label / --search.
+- fetch: docker run, config.yaml ro, output mounted, passes -s / -m / -y / --tz / -r / -a / --label / --search. Fixed in v1.1.1 BUG-07, commit 28c27d9.
+- report: docker run, config.yaml ro, output mounted, passes -s / -m / -y / --tz / -r / -a only. Does NOT pass --label / --search, report parser has no those flags.
 - Unknown arg: prints issues: unknown arg, skips it, continues.
 - Image tag in wrapper: gh-dh-issues:1.1.0.
 
