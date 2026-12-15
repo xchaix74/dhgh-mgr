@@ -277,6 +277,7 @@ def cmd_health(args, cfg):
 def cmd_list(args, cfg):
     src = norm_source(args.source)
     list_search = str(getattr(args, "search", "") or "").lower().strip()
+    list_label = str(getattr(args, "label", "") or "").lower().strip()
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     account_filter = getattr(args, "account", None)
     print("gh-dh-issues 1.1.0 - LIST")
@@ -294,9 +295,13 @@ def cmd_list(args, cfg):
                 repos = res["repos"]
                 if list_search:
                     repos = [r for r in repos if list_search in str(r.get("full_name", "")).lower()]
-                print("GH repos: " + str(len(repos)) + (" filter search=" + list_search if list_search else ""))
+                if list_label:
+                    repos = [r for r in repos if list_label in " ".join(str(x) for x in (r.get("topics") or [])).lower()]
+                print("GH repos: " + str(len(repos)) + (" filter search=" + list_search if list_search else "") + (" filter label=" + list_label if list_label else ""))
                 for r in repos:
                     print("- " + str(r.get("full_name")) + " | updated: " + convert_dt(str(r.get("updated_at")), tz_offset) + " | private: " + str(r.get("private")))
+    if src in ("DH", "all") and list_label:
+        print("NOTE: DH repos have no topics, --label filter applies to GH only")
     if src in ("DH", "all"):
         for acc in get_accounts(cfg, "dockerhub"):
             if account_filter and str(acc["name"]).lower() != str(account_filter).lower():
@@ -575,7 +580,6 @@ def main(argv=None):
     p_list.add_argument("--label", default=None)
     p_list.add_argument("--search", default=None)
     p_fetch = sub.add_parser("fetch", help="fetch issues and comments + build report")
-    p_fetch.add_argument("--all", action="store_true")
     p_fetch.add_argument("--source", "-s", default="all")
     p_fetch.add_argument("--month", "-m", default=None)
     p_fetch.add_argument("--year", "-y", default=None)
@@ -585,7 +589,6 @@ def main(argv=None):
     p_fetch.add_argument("--label", default=None)
     p_fetch.add_argument("--search", default=None)
     p_report = sub.add_parser("report", help="build MD report")
-    p_report.add_argument("--format", default="md")
     p_report.add_argument("--source", "-s", default="all")
     p_report.add_argument("--month", "-m", default=None)
     p_report.add_argument("--year", "-y", default=None)
