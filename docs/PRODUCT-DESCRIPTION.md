@@ -118,3 +118,18 @@ GFGF at 2GF - I got free, I give free. See LICENSE.
 - Mode: CLI only for v1.1.0. CLI = run, finish, die. No daemon, no always-on server, no HA.
 - HA vs Sablier vs CLI: HA and Sablier are NOT used by this app itself. This app does not stay awake. LCW handles HTTP serving to internet if needed. This app stays CLI, LCW is the one that serves HTTP.
 - Token safety follows single-user rule: config.yaml stays on host, mounted read-only / read-write at runtime, never baked into Docker image, never committed to GH.
+
+## 15/12/2026 - Design No.2 Dedup, No.3 Status, No.4 Export + Search
+- No.2 Dedup: group same feedback into 1. Dedup key = repo + normalized title + normalized body. Normalized = lowercase, strip, collapse spaces. Keep earliest datetime as main item. Show count x N same feedback, list all source Links in group. Total in report = total groups, not total raw items. Raw count also shown for audit.
+- No.3 Status: each group has status planned / doing / done. Default planned on first seen. Status persists across fetch, fetch must NOT reset status. CLI to change status later, not auto.
+- No.4 Export + Search: fetch writes 3 files same timestamp: .md + .json + .csv. JSON = list of groups with dedup count + status. CSV = flat rows, one row per group. CLI adds --label and --search filters for list / fetch. --label filters by kind / label, --search filters by substring in title + body.
+- Order: implement No.2 first, then No.3, then No.4. One feature one commit. Do NOT mix.
+
+## 15/12/2026 - No.2 Dedup DONE, Test PASS
+- Dedup key = repo + normalized title + normalized body. Normalized = lowercase, strip, collapse spaces.
+- Keep earliest datetime as main item. Main chosen by parse datetime, NOT by sort order.
+- Report header: Total = groups, Raw = items, plus Dedup line.
+- Group with count > 1 shows [xN same feedback], plus Same feedback also seen in list, excluding main item.
+- Test fake 3 items: GH 10:00 + DH 11:00 same, GH 12:00 different. Result: Total 2 groups, Raw 3, main GH 10:00, also seen DH 11:00. PASS.
+- Bug found in test 1: main was DH 11:00 because sort DH before GH. Fixed: main = earliest datetime.
+- Bug found in test 2: also seen showed main itself. Fixed: also seen excludes main by identity.

@@ -200,3 +200,16 @@
 - Audience decision recorded in PRODUCT-DESCRIPTION: single user owner only, via PuTTY / SSH, on-demand.
 - Mode: CLI only for v1.1.0, run finish die, no daemon, no HA. HA / Sablier not used by this app. LCW handles HTTP serving to internet if needed.
 - Token safety follows single-user rule: config.yaml on host, runtime mount only, never baked into image, never committed.
+
+## 15/12/2026 15:45:00 MYT (Tuesday) - Design No.2 Dedup, No.3 Status, No.4 Export + Search Recorded
+- Design recorded in PRODUCT-DESCRIPTION. No.2 dedup key = repo + normalized title + normalized body, keep earliest, show x N, Total = groups.
+- No.3 status planned / doing / done, default planned, persists across fetch, fetch must NOT reset.
+- No.4 export .md + .json + .csv same timestamp, CLI --label + --search for list / fetch.
+- Order: No.2 first, then No.3, then No.4. One feature one commit.
+
+## 15/12/2026 15:55:00 MYT (Tuesday) - No.2 Dedup DONE, Test PASS
+- app/report.py: dedup group same feedback into 1, key = repo + normalized title + normalized body.
+- Report header Total = groups, Raw = items. Group count > 1 shows [xN same feedback] + also seen list.
+- Fix 1: main = earliest datetime, not first in sort order. Test 1 bug: main was DH 11:00, fixed to GH 10:00.
+- Fix 2: also seen excludes main by identity. Test 2 bug: also seen showed main itself, fixed to DH 11:00.
+- Test fake 3 items: result Total 2 groups, Raw 3, main GH 10:00, also seen DH 11:00. PASS.

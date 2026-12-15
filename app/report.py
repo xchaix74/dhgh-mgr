@@ -19,10 +19,46 @@ def account_of(it):
         return repo.split("/", 1)[0]
     return ""
 
+def norm_text(s):
+    # normalized for dedup: lowercase, strip, collapse spaces
+    return " ".join(str(s or "").lower().strip().split())
+
+def dedup_key(it):
+    return (
+        str(it.get("repo", "") or "").lower().strip(),
+        norm_text(it.get("title", "")),
+        norm_text(it.get("body", "")),
+    )
+
+def parse_dt(s):
+    try:
+        return datetime.strptime(str(s).split(" MYT")[0], "%d/%m/%Y %H:%M:%S")
+    except Exception:
+        return datetime.max
+
+def dedup_items(items_sorted):
+    # group same feedback into 1, keep earliest datetime as main
+    groups = []
+    seen = {}
+    for it in items_sorted:
+        k = dedup_key(it)
+        if k in seen:
+            g = groups[seen[k]]
+            g["count"] += 1
+            g["items"].append(it)
+            if parse_dt(it.get("datetime", "")) < parse_dt(g["main"].get("datetime", "")):
+                g["main"] = it
+        else:
+            seen[k] = len(groups)
+            groups.append({"main": it, "count": 1, "items": [it]})
+    return groups
+
 def build_report(cfg, items):
     # items: list of dict {source, account, repo, datetime, author, title, body, url, kind}
     # sort by account > source > repo > datetime
     items_sorted = sorted(items, key=lambda x: (account_of(x), str(x.get("source", "")), str(x.get("repo", "")), str(x.get("datetime", ""))))
+    raw_total = len(items_sorted)
+    groups = dedup_items(items_sorted)
     out_folder = cfg["output"].get("folder", "output")
     os.makedirs(out_folder, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -33,13 +69,16 @@ def build_report(cfg, items):
     lines.append("")
     lines.append("Generated: " + myt_now_str())
     lines.append("Sorted by: Account > GH / DH > repo > datetime")
-    lines.append("Total: " + str(len(items_sorted)))
+    lines.append("Total: " + str(len(groups)) + " groups")
+    lines.append("Raw: " + str(raw_total) + " items")
+    lines.append("Dedup: same repo + normalized title + normalized body grouped into 1")
     lines.append("")
     n = int(cfg["output"].get("nombor_mula", 1))
     cur_account = None
     cur_source = None
     cur_repo = None
-    for it in items_sorted:
+    for g in groups:
+        it = g["main"]
         acc = account_of(it)
         src = str(it.get("source", ""))
         repo = str(it.get("repo", ""))
@@ -53,7 +92,10 @@ def build_report(cfg, items):
             lines.append("### " + repo)
             lines.append("")
             cur_repo = repo
-        lines.append(str(n) + ". [" + str(it.get("datetime", "")) + "] [" + str(it.get("kind", "")) + "] " + str(it.get("author", "")) + " - " + str(it.get("title", "")))
+        dup = ""
+        if g["count"] > 1:
+            dup = " [x" + str(g["count"]) + " same feedback]"
+        lines.append(str(n) + ". [" + str(it.get("datetime", "")) + "] [" + str(it.get("kind", "")) + "] " + str(it.get("author", "")) + " - " + str(it.get("title", "")) + dup)
         lines.append("")
         body = str(it.get("body", "")).strip()
         if body:
@@ -61,6 +103,14 @@ def build_report(cfg, items):
             lines.append("")
         if it.get("url"):
             lines.append("Link: " + str(it.get("url")))
+            lines.append("")
+        if g["count"] > 1:
+            lines.append("Same feedback also seen in:")
+            for other in g["items"]:
+                if other is it:
+                    continue
+                if other.get("url"):
+                    lines.append("- [" + str(other.get("datetime", "")) + "] [" + str(other.get("source", "")) + "] " + str(other.get("url")))
             lines.append("")
         lines.append("---")
         lines.append("")
