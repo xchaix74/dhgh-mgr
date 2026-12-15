@@ -1,12 +1,10 @@
 # gh-dh-issues
 
-Docker + Python CLI that collects GitHub and Docker Hub user feedback into one numbered report for an AI team.
-
-Code and docs in English. Chat in BM.
+Docker + Python CLI that collects GH and Docker Hub user feedback into one numbered report for an AI team.
 
 ## What it does
 
-- Fetches GitHub issues + issue comments + PR comments per repo.
+- Fetches GH issues + issue comments + PR comments per repo.
 - Fetches Docker Hub repo info + repo comments per repo.
 - Builds one Markdown report, sorted by Account then GH DH then repo then datetime.
 - Items are numbered 1 to N. Original user wording is kept.
@@ -15,7 +13,7 @@ Code and docs in English. Chat in BM.
 ## Quick start
 
 cp config.yaml-example config.yaml
-Edit config.yaml, replace EXAMPLE values with your real tokens.
+Edit config.yaml, replace EXAMPLE values with real tokens.
 Never commit config.yaml. It is in .gitignore.
 
 ./scripts/dev.sh install
@@ -59,6 +57,7 @@ Report groups by Account then GH DH then repo then datetime.
 ## Health and Status
 
 ./issues health
+
 Checks: config exists, token presence plus length only, output folder writable, GH API reachable plus repo count, DH API reachable plus repo count. Token values are never printed.
 
 ## Dev.sh and CG
@@ -81,3 +80,4 @@ docs/CHANGELOG.md
 ## License
 
 GFGF at 2GF - I got free, I give free. See LICENSE.
+

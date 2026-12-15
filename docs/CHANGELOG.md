@@ -111,3 +111,22 @@
 - output/ NOT in add list, correctly ignored.
 - CHANGELOG.md entity-tag cleanup: BAD BEFORE 2, BAD AFTER 0, CLEAN.
 
+## 15/12/2026 10:25:00 MYT (Tuesday) - Git Init PASS, Config Safe
+- git init done, branch master, renamed to main before first commit.
+- git add -A -n shows 17 files to commit.
+- config.yaml NOT in add list. Only config.yaml-template and config.yaml-example are in list. Safe to commit.
+- output/ NOT in add list, correctly ignored.
+- CHANGELOG.md entity-tag cleanup: BAD BEFORE 2, BAD AFTER 0, CLEAN.
+
+## 15/12/2026 10:35:00 MYT (Tuesday) - README + Product Description Cleanup PASS
+- Removed privacy line from README.md and docs. Docs are English only.
+- Rewrote README.md in nano: What it does, Quick start, Commands, Config files, Multi-account, Health and Status, Dev.sh and CG, Docker Hub, Docs, License.
+- Rewrote docs/PRODUCT-DESCRIPTION.md in nano, English only: Purpose, What it collects, Report format, CLI Fetch List Health Account, Config files, Dev.sh and CG, Docker Compose, License.
+- Verified: grep Code and docs = 0, grep Chat in = 0. GONE.
+
+## 15/12/2026 10:45:00 MYT (Tuesday) - CHANGELOG Restore From Git PASS
+- CHANGELOG.md content was accidentally deleted in nano.
+- Restored from git with git checkout -- docs/CHANGELOG.md, back to committed version 9118d59.
+- Re-added missing entries 10:25 and 10:35 via nano paste.
+- Verified with wc -l and tail, content back.
+
