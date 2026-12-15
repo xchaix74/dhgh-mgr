@@ -38,7 +38,7 @@
 | --- | --- | --- | --- | --- |
 | 7 | BUG-04 manifest push legacy token only | C--B--A: --account, else first block, else legacy | FIXED | 1b2a3c2 |
 | 8 | BUG-06 dead args fetch --all, report --format, list --label | Delete 2, wire list --label to GH topics | FIXED | 6f4fe1e |
-| 9 | BUG-12 status key collides when body empty | A --body required / B interactive pick / C warn only | OPEN | - |
+| 9 | BUG-12 status key collides when body empty | A: --body required | FIXED | 48ca83a |
 
 ### Batch D - Cleanup, do last
 

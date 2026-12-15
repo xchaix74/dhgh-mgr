@@ -43,7 +43,7 @@
 
 ### Status (app/status.py + app/cli.py)
 - status list: print all entries sorted by key, repo + status + updated + full key.
-- status set: needs --repo, --title, --status. --body optional, empty by default.
+- status set: needs --repo, --title, --status, --body. --body REQUIRED in v1.1.1 BUG-12, commit 48ca83a. Empty body rejected, no key collision.
 - Valid status only: planned / doing / done. Anything else returns ERROR.
 - Key: repo lowercase + normalized title + normalized body. Same key as report dedup.
 - New groups default to planned when no entry exists.
