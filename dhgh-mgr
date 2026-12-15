@@ -4,6 +4,10 @@
 if [ "$1" = "manifest" ]; then
   exec python3 -m app.cli "$@"
 fi
+# upload branch - run on HOST, not inside Docker. Host has git + docker.
+if [ "$1" = "upload" ]; then
+  exec python3 -m app.cli "$@"
+fi
 # dhgh-mgr - short wrapper for dhgh-mgr
 ROOT="/opt/04-my-apps/dhgh-mgr"
 mkdir -p "$ROOT/output"

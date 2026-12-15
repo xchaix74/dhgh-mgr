@@ -18,6 +18,7 @@ import yaml
 from app import gh_client, dh_client, manifest
 from app.report import build_report
 from app import status as status_store
+from app import upload as upload_mod
 
 CONFIG_PATH = "/app/config.yaml"
 LOCAL_CONFIG_PATH = "config.yaml"
@@ -629,6 +630,11 @@ def main(argv=None):
     p_acc_remove = acc_sub.add_parser("remove", help="remove an account")
     p_acc_remove.add_argument("--source", "-s", required=True, help="gh or dh")
     p_acc_remove.add_argument("--name", required=True, help="account username")
+    p_upload = sub.add_parser("upload", help="upload self: git push code to GH + docker push image to DH")
+    p_upload.add_argument("--source", "-s", default="all")
+    p_upload.add_argument("--dry-run", action="store_true")
+    p_upload.add_argument("--skip-git", action="store_true")
+    p_upload.add_argument("--skip-docker", action="store_true")
     args = parser.parse_args(argv)
     cfg = load_config()
     if args.command == "manifest":
@@ -656,6 +662,8 @@ def main(argv=None):
         return cmd_fetch(args, cfg)
     if args.command == "report":
         return cmd_fetch(args, cfg)
+    if args.command == "upload":
+        return upload_mod.cmd_upload(args, cfg, os.getcwd())
     if args.command == "account":
         if args.account_command == "list":
             return cmd_account_list(args, cfg)
