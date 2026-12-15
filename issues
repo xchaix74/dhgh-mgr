@@ -1,4 +1,9 @@
 #!/bin/bash
+
+# manifest branch - pass through to cli, do not fall back to fetch
+if [ "$1" = "manifest" ]; then
+  exec python3 -m app.cli "$@"
+fi
 # issues - short wrapper for gh-dh-issues
 ROOT="/opt/04-my-apps/gh-dh-issues"
 mkdir -p "$ROOT/output"

@@ -1,0 +1,32 @@
+{
+  "project": "gh-dh-issues",
+  "shared": {
+    "name": "gh-dh-issues",
+    "description": "CLI collects GH and Docker Hub feedback into a sorted, numbered report for an AI team.",
+    "homepage": "https://hub.docker.com/r/xchaix74/gh-dh-issues",
+    "overview_file": "README.md",
+    "topics": [
+      "cli",
+      "feedback",
+      "reporting",
+      "docker",
+      "python",
+      "ai"
+    ],
+    "license": "GFGF-2GF"
+  },
+  "github": {
+    "description_from": "shared.description",
+    "homepage_from": "shared.homepage",
+    "topics_from": "shared.topics",
+    "has_issues": true,
+    "has_projects": true,
+    "has_wiki": false,
+    "has_discussions": false,
+    "has_downloads": true
+  },
+  "dockerhub": {
+    "description_from": "shared.description",
+    "overview_from": "shared.overview_file"
+  }
+}

@@ -149,3 +149,13 @@
 - docker push :latest PASS, same digest.
 - Verified: docker pull xchaix74/gh-dh-issues:1.0.0, Status Image is up to date.
 - GH + DH both DONE. Project v1.0.0 closed.
+
+## 15/12/2026 04:50:00 MYT (Tuesday) - Manifest v1.1 - Supa-AI Removed, 3 LLM Keep
+- Manifest build: 3 LLM sequential compare, pickup wisest, release VRAM ASAP after each candidate, {"models":[]} after build.
+- PICKED stable: hermes3:8b - "CLI that fetches GH + Docker Hub issues into numbered reports per account." - 76 bytes.
+- Supa-AI/malaysian-llama-3.2-3b-instruct:q8_0 REMOVED from candidates: pandai bersembang BM saja, tidak sesuai untuk description pendek max 100 bytes.
+- Test Supa-AI: 112 bytes REJECT - "A command-line interface (CLI) tool that collects GitHub (GH) and Docker Hub (DH) feedback into a single report."
+- After special prompt "Do not expand abbreviations, max 90 bytes, 1 sentence": 91 bytes still REJECT - "A simple CLI tool that collects GitHub issues and Docker Hub comments into a single report." - still expands GH/DH, adds "A simple", topics not 6.
+- Decision: keep Supa-AI for long overview / BM chat only, not for short description. Candidates now 3: qwen2.5:7b, hermes3:8b, qwen2.5:3b.
+- Manifest push: GH PATCH 200, GH TOPICS 200, DH PATCH 200. Overview 1-to-1 README 2512 bytes max 25000. DH category still manual: Developer Tools.
+- Wrapper ./issues: manifest branch added, pass through to app.cli, no longer falls back to fetch.

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 
 import yaml
 
-from app import gh_client, dh_client
+from app import gh_client, dh_client, manifest
 from app.report import build_report
 
 CONFIG_PATH = "/app/config.yaml"
@@ -378,6 +378,100 @@ def cmd_fetch(args, cfg):
     print("Report ready: " + fpath)
     return 0
 
+
+def cmd_manifest_build(args, cfg):
+    import os
+    root = os.getcwd()
+    out = getattr(args, "file", "") or "docs/frontpage.json"
+    if not os.path.isabs(out):
+        out = os.path.join(root, out)
+    # GATE CHECKPOINT 1 - block early if no OpenAI-standard LLM. No silent regex fallback.
+    try:
+        data = manifest.build_manifest_multi(root, out, cfg)
+    except manifest.LlmBlocked as e:
+        print("BLOCKED - manifest build cannot continue")
+        print("REASON: " + str(e))
+        print("FIX 1: Check Ollama is running, or pull model: ollama pull hermes3:3b")
+        print("FIX 2: Or write manifest manually - format + sample here: docs/frontpage.sample.json")
+        print("FIX 3: Then run: ./issues manifest push --source all --file ./docs/frontpage.json")
+        return 1
+    print("gh-dh-issues - MANIFEST BUILD")
+    print("Wrote: " + out)
+    print("Project: " + str(data.get("project")))
+    print("Description: " + str(data.get("shared", {}).get("description")))
+    print("Description bytes: " + str(len(str(data.get("shared", {}).get("description")).encode("utf-8"))) + " max DH 100")
+    print("Homepage: " + str(data.get("shared", {}).get("homepage")))
+    print("Topics: " + ", ".join(data.get("shared", {}).get("topics") or []))
+    print("DONE - manifest build OK")
+    return 0
+
+def cmd_manifest_push(args, cfg):
+    import os, json, urllib.request, urllib.error
+    root = os.getcwd()
+    fpath = getattr(args, "file", "") or "docs/frontpage.json"
+    if not os.path.isabs(fpath):
+        fpath = os.path.join(root, fpath)
+    src = norm_source(getattr(args, "source", "all"))
+    dry = bool(getattr(args, "dry_run", False))
+    data = manifest.load_manifest(fpath)
+    res = manifest.resolve_manifest(data, root)
+    errs = manifest.validate_manifest(res)
+    print("gh-dh-issues - MANIFEST PUSH source=" + src + " dry_run=" + str(dry))
+    print("Name: " + res.get("name"))
+    print("Description: " + res.get("description"))
+    print("Homepage: " + res.get("homepage"))
+    print("Topics: " + ", ".join(res.get("topics") or []))
+    print("Overview bytes: " + str(len((res.get("overview") or "").encode("utf-8"))) + " max 25000")
+    if errs:
+        print("VALIDATION FAILED:")
+        for e in errs:
+            print("- " + e)
+        return 1
+    print("VALIDATION OK - all rules pass")
+    if dry:
+        print("DRY RUN - nothing sent to GH or DH")
+        print("DONE - manifest push dry-run OK")
+        return 0
+    if src in ("GH", "all"):
+        gh_token = str(cfg.get("github", {}).get("token", ""))
+        gh_user = str(cfg.get("user", {}).get("github_username", ""))
+        repo = res.get("name")
+        base = "https://api.github.com/repos/" + gh_user + "/" + repo
+        hdr = {"Authorization": "token " + gh_token, "Accept": "application/vnd.github+json", "Content-Type": "application/json"}
+        def gh_call(method, url, body=None):
+            req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, headers=hdr, method=method)
+            try:
+                r = urllib.request.urlopen(req, timeout=60)
+                return r.status, json.loads(r.read() or b"{}")
+            except urllib.error.HTTPError as e:
+                print("GH FAILED " + method + " " + str(e.code) + " " + e.read().decode()[:500])
+                return e.code, {}
+        gh_cfg = res.get("github") or {}
+        s, out = gh_call("PATCH", base, {"description": res.get("description"), "homepage": res.get("homepage"), "has_issues": gh_cfg.get("has_issues", True), "has_projects": gh_cfg.get("has_projects", True), "has_wiki": gh_cfg.get("has_wiki", False), "has_discussions": gh_cfg.get("has_discussions", False), "has_downloads": gh_cfg.get("has_downloads", True)})
+        print("GH PATCH STATUS: " + str(s))
+        s2, out2 = gh_call("PUT", base + "/topics", {"names": res.get("topics") or []})
+        print("GH TOPICS STATUS: " + str(s2) + " " + str(out2.get("names")))
+    if src in ("DH", "all"):
+        dh_user = str(cfg.get("user", {}).get("dockerhub_username", ""))
+        dh_token = str(cfg.get("dockerhub", {}).get("token", ""))
+        login_req = urllib.request.Request("https://hub.docker.com/v2/users/login/", data=json.dumps({"username": dh_user, "password": dh_token}).encode(), headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            jwt = json.loads(urllib.request.urlopen(login_req, timeout=60).read())["token"]
+            print("DH LOGIN OK")
+            body = json.dumps({"description": res.get("description"), "full_description": res.get("overview")}).encode()
+            req2 = urllib.request.Request("https://hub.docker.com/v2/repositories/" + dh_user + "/" + res.get("name") + "/", data=body, headers={"Content-Type": "application/json", "Authorization": "JWT " + jwt}, method="PATCH")
+            r2 = urllib.request.urlopen(req2, timeout=60)
+            print("DH PATCH STATUS: " + str(r2.status))
+        except urllib.error.HTTPError as e:
+            print("DH FAILED " + str(e.code) + " " + e.read().decode()[:500])
+            return 1
+        except Exception as e:
+            print("DH FAILED " + str(e)[:300])
+            return 1
+    print("DONE - manifest push OK")
+    print("NOTE - DH category still manual in DH web: Add a category -> Developer Tools, API cannot set it")
+    return 0
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="gh-dh-issues")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -401,6 +495,17 @@ def main(argv=None):
     p_report.add_argument("--tz", default="+8")
     p_report.add_argument("--repo", "-r", default=None)
     p_report.add_argument("--account", "-a", default=None)
+    p_manifest = sub.add_parser("manifest", help="manifest build and push to GH and DH")
+    m_sub = p_manifest.add_subparsers(dest="manifest_command", required=True)
+    p_m_build = m_sub.add_parser("build", help="build frontpage.json from README via LLM")
+    p_m_build.add_argument("--file", default="docs/frontpage.json")
+    p_m_push = m_sub.add_parser("push", help="push manifest to GH and DH")
+    p_m_push.add_argument("--source", "-s", default="all")
+    p_m_push.add_argument("--file", default="docs/frontpage.json")
+    p_m_push.add_argument("--dry-run", action="store_true")
+    p_build = sub.add_parser("build", help="shortcut: --build manifest")
+    p_build.add_argument("build_target", nargs="?", default="manifest")
+    p_build.add_argument("--file", default="docs/frontpage.json")
     p_health = sub.add_parser("health", help="health check: config + token presence + API reachable")
     p_status = sub.add_parser("status", help="alias for health")
     p_acc = sub.add_parser("account", help="manage accounts in config.yaml")
@@ -415,6 +520,16 @@ def main(argv=None):
     p_acc_remove.add_argument("--name", required=True, help="account username")
     args = parser.parse_args(argv)
     cfg = load_config()
+    if args.command == "manifest":
+        if args.manifest_command == "build":
+            return cmd_manifest_build(args, cfg)
+        if args.manifest_command == "push":
+            return cmd_manifest_push(args, cfg)
+    if args.command == "build":
+        if getattr(args, "build_target", "manifest") == "manifest":
+            return cmd_manifest_build(args, cfg)
+        print("ERROR: only --build manifest is supported")
+        return 1
     if args.command in ("health", "status"):
         return cmd_health(args, cfg)
     if args.command == "list":
