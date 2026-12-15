@@ -29,7 +29,7 @@
 
 | # | Bug | File | Status | Commit |
 | --- | --- | --- | --- | --- |
-| 5 | BUG-03 comments cut silently above 100, GH + DH | app/gh_client.py, app/dh_client.py | OPEN | - |
+| 5 | BUG-03 comments cut silently above 100, GH + DH | app/gh_client.py, app/dh_client.py | FIXED | 19b364c + 8dd021f |
 | 6 | BUG-11 collect_all swallows repo errors, looks empty | app/cli.py collect_all | OPEN | - |
 
 ### Batch C - Owner decision BEFORE code, do third
