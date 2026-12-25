@@ -152,3 +152,17 @@
 
 ## License
 - GFGF @ 2GF - I got free, I give free. Copyright (c) 2026 xchaix74. LICENSE file in repo root.
+
+## Backlog: publish automation (25/12/2026)
+
+One command to publish a project to GH and DH, including new
+registration. Learned from codeblock 0.0.1, where the GH repo
+had to be created by hand in the web UI.
+
+- Create GH repo via API if missing, set description, topics.
+- Push main and version tag via SSH.
+- Build and push DH image, version tag and latest.
+- Set DH description and overview from README.md.
+- Write token separate from the current read token.
+- --dry-run first, show plan, write nothing.
+- Validate before, verify after, report exit code.

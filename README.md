@@ -86,6 +86,15 @@ Limit: health only checks the FIRST account per source. Second account API is NO
 Status is stored in output/status.json, separate from report. Fetch does NOT reset status.
 Status is NOT a health alias. health checks config + tokens + API. status tracks feedback group planned / doing / done.
 
+## CRUD: register and delete
+
+./dhgh-mgr register --root /path/to/project --dry-run
+./dhgh-mgr register --root /path/to/project
+./dhgh-mgr delete --name NAME
+./dhgh-mgr delete --name NAME --yes
+
+Register creates the GH and DH repo if missing, existing repo is OK. Name defaults to git remote or folder name, description from docs/frontpage.json. Delete is check-only without --yes, --name is required exact, no guessing. Together with list/fetch (read) and manifest push (update), CRUD is complete.
+
 ## Manifest build and push
 
 python -m app.cli manifest build --file docs/frontpage.json
@@ -106,8 +115,8 @@ dev.sh does: capture old image, build, prune dangling plus builder, test list pl
 
 ## Docker Hub
 
-Image: xchaix74/dhgh-mgr:1.1.0 and xchaix74/dhgh-mgr:latest
-docker pull xchaix74/dhgh-mgr:1.1.0
+Image: xchaix74/dhgh-mgr:1.2.0 and xchaix74/dhgh-mgr:latest
+docker pull xchaix74/dhgh-mgr:1.2.0
 
 ## Docs
 

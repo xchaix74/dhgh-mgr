@@ -7,10 +7,10 @@
 
 # CONFIG - EDIT ONLY THIS BLOCK
 IMAGE_NAME="dhgh-mgr"
-IMAGE_TAG="1.1.1"
+IMAGE_TAG="1.2.0"
 CONTAINER_NAME="dhgh-mgr"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CG_URL="${CG_URL:-http://127.0.0.1:8440}"
+CG_URL="${CG_URL:-http://127.0.0.1:8418}"
 CG_HEALTH_PATH="${CG_HEALTH_PATH:-/health}"
 # END CONFIG - DO NOT EDIT BELOW
 

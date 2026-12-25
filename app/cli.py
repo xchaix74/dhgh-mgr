@@ -149,7 +149,7 @@ def mask_token(token):
     return "token present, length=" + str(len(t))
 
 def cmd_account_list(args, cfg):
-    print("dhgh-mgr 1.1.1 - ACCOUNT LIST")
+    print("dhgh-mgr 1.2.0 - ACCOUNT LIST")
     has_block = bool(cfg.get("accounts"))
     print("accounts block: " + ("yes" if has_block else "no (using legacy single account)"))
     for kind in ("github", "dockerhub"):
@@ -192,7 +192,7 @@ def cmd_account_add(args, cfg):
     if not found:
         cfg["accounts"][kind].append({"name": name, "token": token})
     save_config(cfg)
-    print("dhgh-mgr 1.1.1 - ACCOUNT ADD")
+    print("dhgh-mgr 1.2.0 - ACCOUNT ADD")
     print(("Updated" if found else "Added") + " account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("Token saved to config.yaml, value hidden. " + mask_token(token))
     print("DONE - account add OK")
@@ -214,7 +214,7 @@ def cmd_account_remove(args, cfg):
         print("ERROR: account not found in accounts block: " + name)
         return 1
     save_config(cfg)
-    print("dhgh-mgr 1.1.1 - ACCOUNT REMOVE")
+    print("dhgh-mgr 1.2.0 - ACCOUNT REMOVE")
     print("Removed account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("DONE - account remove OK")
     return 0
@@ -223,7 +223,7 @@ def cmd_account_remove(args, cfg):
 def cmd_health(args, cfg):
     # Health check: config + token presence + output writable + GH/DH API reachable.
     # Never prints token values. Shows length only.
-    print("dhgh-mgr 1.1.1 - HEALTH")
+    print("dhgh-mgr 1.2.0 - HEALTH")
     ok = True
     # Check 1: config file exists
     cfg_path = config_path()
@@ -281,7 +281,7 @@ def cmd_list(args, cfg):
     list_label = str(getattr(args, "label", "") or "").lower().strip()
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     account_filter = getattr(args, "account", None)
-    print("dhgh-mgr 1.1.1 - LIST")
+    print("dhgh-mgr 1.2.0 - LIST")
     print("source: " + src + " account=" + str(account_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     if src in ("GH", "all"):
         for acc in get_accounts(cfg, "github"):
@@ -409,7 +409,7 @@ def cmd_fetch(args, cfg):
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     repo_filter = getattr(args, "repo", None)
     account_filter = getattr(args, "account", None)
-    print("dhgh-mgr 1.1.1 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
+    print("dhgh-mgr 1.2.0 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     items = collect_all(cfg, source=src, month=month, year=year, tz_offset=tz_offset, repo_filter=repo_filter, account_filter=account_filter)
     label = getattr(args, "label", None)
     search = getattr(args, "search", None)
@@ -424,7 +424,7 @@ def cmd_fetch(args, cfg):
 
 def cmd_status_list(args, cfg):
     data = status_store.load_status(cfg)
-    print("dhgh-mgr 1.1.1 - STATUS LIST")
+    print("dhgh-mgr 1.2.0 - STATUS LIST")
     if not data:
         print("No status entries yet. New groups default to planned.")
     for k in sorted(data.keys()):
@@ -449,7 +449,7 @@ def cmd_status_set(args, cfg):
     if err:
         print(err)
         return 1
-    print("dhgh-mgr 1.1.1 - STATUS SET")
+    print("dhgh-mgr 1.2.0 - STATUS SET")
     print("repo=" + repo + " title=" + title + " status=" + st.lower().strip())
     print("Saved: " + str(path))
     print("DONE - status set OK")
@@ -483,10 +483,16 @@ def cmd_manifest_build(args, cfg):
 
 def cmd_manifest_push(args, cfg):
     import os, json, urllib.request, urllib.error
-    root = os.getcwd()
     fpath = getattr(args, "file", "") or "docs/frontpage.json"
     if not os.path.isabs(fpath):
-        fpath = os.path.join(root, fpath)
+        fpath = os.path.join(os.getcwd(), fpath)
+    fpath = os.path.abspath(fpath)
+    # Project root follows the manifest, not cwd, so any Lazy Collections
+    # project can be pushed from anywhere: docs/frontpage.json -> project root.
+    parent = os.path.dirname(fpath)
+    root = os.path.dirname(parent) if os.path.basename(parent) == "docs" else parent
+    print("Manifest: " + fpath)
+    print("Project root: " + root)
     src = norm_source(getattr(args, "source", "all"))
     dry = bool(getattr(args, "dry_run", False))
     def pick_account(block, user_key, token_block):
@@ -635,6 +641,16 @@ def main(argv=None):
     p_upload.add_argument("--dry-run", action="store_true")
     p_upload.add_argument("--skip-git", action="store_true")
     p_upload.add_argument("--skip-docker", action="store_true")
+    p_register = sub.add_parser("register", help="register new repo on GH and DH if missing")
+    p_register.add_argument("--name", default=None, help="repo name, default git remote or folder name")
+    p_register.add_argument("--source", "-s", default="all")
+    p_register.add_argument("--dry-run", action="store_true")
+    p_register.add_argument("--private", action="store_true")
+    p_register.add_argument("--root", default=None, help="project folder, default cwd")
+    p_delete = sub.add_parser("delete", help="delete repo on GH and DH, check only without --yes")
+    p_delete.add_argument("--name", required=True, help="repo name, exact, no guessing")
+    p_delete.add_argument("--source", "-s", default="all")
+    p_delete.add_argument("--yes", action="store_true", help="really delete, cannot be undone")
     args = parser.parse_args(argv)
     cfg = load_config()
     if args.command == "manifest":
@@ -664,6 +680,10 @@ def main(argv=None):
         return cmd_fetch(args, cfg)
     if args.command == "upload":
         return upload_mod.cmd_upload(args, cfg, os.getcwd())
+    if args.command == "register":
+        return upload_mod.cmd_register(args, cfg, getattr(args, "root", None) or os.getcwd())
+    if args.command == "delete":
+        return upload_mod.cmd_delete(args, cfg, os.getcwd())
     if args.command == "account":
         if args.account_command == "list":
             return cmd_account_list(args, cfg)

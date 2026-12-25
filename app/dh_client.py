@@ -59,8 +59,13 @@ def list_repo_comments(cfg, owner, repo):
     next_url = url
     while next_url:
         r = requests.get(next_url, headers=dh_headers(cfg), params={"page_size": 100}, timeout=30)
+        if r.status_code == 404:
+            # DH removed repo comments: endpoint returns 404 HTML for every repo.
+            # That is "no comments available", not a failure.
+            return {"error": None, "comments": out, "note": "DH comments endpoint removed (404)"}
         if r.status_code != 200:
-            return {"error": r.status_code, "body": r.text[:500], "comments": out}
+            body = r.text[:500] if r.text[:1] in ("{", "[") else "non-JSON body, " + str(len(r.text)) + " bytes"
+            return {"error": r.status_code, "body": body, "comments": out}
         data = r.json()
         out.extend(data.get("results", []))
         next_url = data.get("next")

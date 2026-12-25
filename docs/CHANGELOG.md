@@ -302,3 +302,20 @@
 - Fix found in live run: local image dhgh-mgr:1.1.0 must be tagged to xchaix74/dhgh-mgr:1.1.0 + :latest before push, else upload stops with local image not found.
 - Live run PASS: GH ebd1b72..3c80b80 main -> main, DH 1.1.0 digest sha256:fc20d872254b, DONE - upload OK.
 - Verify PASS: git status clean except untracked handover + zip, list DH shows dhgh-mgr updated 16/12/2026 00:44:20 MYT, health HEALTHY.
+
+## 16/12/2026 01:10:00 MYT (Wednesday) - Era 120-A Version Bump 1.1.0 to 1.1.1 PASS
+- Problem found by owner: image rebuilt as 1.1.0 but bug-repair era is 1.1.1, label did not match content.
+- Fixed 7 live files only, exact word 1.1.0 to 1.1.1, 22 places: Dockerfile LABEL, scripts/dev.sh IMAGE_TAG, dhgh-mgr wrapper 6x, app/cli.py 7x print, app/upload.py 3x, gh_client + dh_client User-Agent.
+- History files NOT touched: FEATURES.md, BUGS-0-110.md, template comments about v1.1.0 stay as history.
+- Rebuilt image dhgh-mgr:1.1.1 ID d9fde0d75ab7, tagged xchaix74/dhgh-mgr:1.1.1 + :latest.
+- Commit 3f042c4, 8 files incl CHANGELOG, 30 insertions, 22 deletions.
+- Live upload PASS: GH 3c80b80..3f042c4, DH 1.1.1 digest sha256:d9fde0d75ab7, DONE - upload OK.
+- DH pull count for dhgh-mgr rose 0 to 38 after first 1.1.0 push, proof image reached DH.
+
+## 25/12/2026 - v1.2.0 CRUD complete
+- Added register command: create GH and DH repo via API if missing, existing repo is OK, --dry-run and --private supported.
+- Added delete command: check-only without --yes, --name required exact.
+- Manifest push root now follows the manifest file, so any Lazy Collections project frontpage can be pushed from anywhere.
+- Fixed DH comments: DH removed the comments endpoint (404 HTML), now reported as no comments available, not a failure, HTML no longer dumped.
+- Fixed wrapper: --help shows usage, unknown arg exits 2 instead of running fetch.
+- First real use: codeblock frontpage pushed to GH and DH, register and delete check tested on codeblock.
