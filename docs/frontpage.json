@@ -2,31 +2,41 @@
   "project": "dhgh-mgr",
   "shared": {
     "name": "dhgh-mgr",
-    "description": "cli tool fetching gh and docker hub feedback into a markdown report",
+    "description": "CRUD manager for GitHub and Docker Hub repos: register, frontpage, feedback, delete. CLI.",
     "homepage": "https://hub.docker.com/r/xchaix74/dhgh-mgr",
     "overview_file": "README.md",
     "topics": [
       "cli",
-      "gh",
       "docker",
-      "report",
+      "docker-hub",
+      "github",
+      "crud",
+      "automation",
+      "developer-tools",
       "feedback",
-      "markdown"
+      "markdown",
+      "python",
+      "repo-management",
+      "lazy-collections"
+    ],
+    "categories": [
+      "developer-tools",
+      "integration-and-delivery",
+      "api-management"
     ],
     "license": "GFGF-2GF"
   },
   "github": {
-    "description_from": "shared.description",
-    "homepage_from": "shared.homepage",
-    "topics_from": "shared.topics",
     "has_issues": true,
     "has_projects": true,
     "has_wiki": false,
-    "has_discussions": false,
-    "has_downloads": true
+    "has_discussions": true,
+    "has_downloads": true,
+    "homepage": "https://github.com/xchaix74/dhgh-mgr",
+    "description": "CRUD manager for GitHub and Docker Hub repos: register, frontpage, feedback, delete. One manifest, two frontpages. CLI."
   },
   "dockerhub": {
-    "description_from": "shared.description",
-    "overview_from": "shared.overview_file"
+    "description": "CRUD manager for GitHub and Docker Hub: register, frontpage, categories, feedback, delete. CLI.",
+    "overview_file": "docs/DOCKERHUB.md"
   }
 }

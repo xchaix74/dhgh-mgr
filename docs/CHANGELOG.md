@@ -319,3 +319,15 @@
 - Fixed DH comments: DH removed the comments endpoint (404 HTML), now reported as no comments available, not a failure, HTML no longer dumped.
 - Fixed wrapper: --help shows usage, unknown arg exits 2 instead of running fetch.
 - First real use: codeblock frontpage pushed to GH and DH, register and delete check tested on codeblock.
+
+## 25/12/2026 - v1.2.1 frontpage complete with categories
+- Manifest now supports shared.categories, validated against the 16 real DH category slugs, max 3.
+- Manifest push sends categories to DH and verifies description, categories and overview bytes after push.
+- dhgh-mgr frontpage rewritten: CRUD description, 12 topics, 3 categories, discussions on.
+- AI assisted rule recorded in FEATURES.md: Ollama with fallback models, offload after use.
+- DH categories set for real via Playwright web UI (app/webcat.py): DH API PATCH ignores categories, verified by API read-back.
+- New commands: web-login (save DH web session) and categories --repo NAME --set slug1,slug2.
+- Manifest push auto-fixes DH categories via web UI when API verify shows a mismatch.
+- Upload is generic: version read from Dockerfile LABEL (both version= and org.opencontainers.image.version=), wrapper keeps caller cwd so any project can upload itself.
+- One frontpage.json, two different frontpages: shared is default, github/dockerhub blocks override description, homepage, overview_file per source. Legacy *_from pointers removed. Validate per source limits.
+- docs/DOCKERHUB.md added as DH overview, README stays GH overview.

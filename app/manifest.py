@@ -52,41 +52,63 @@ def load_manifest(path):
         return json.load(f)
 
 def resolve_manifest(data, root):
-    # Resolve *_from pointers to shared values. Returns plain dict for GH and DH.
+    # One manifest file, two different frontpages.
+    # shared = default for both. github/dockerhub blocks override per source:
+    # description, homepage, overview_file, topics (GH), categories (DH).
+    # Legacy *_from pointers are ignored, fallback to shared covers them.
     shared = data.get("shared") or {}
-    overview_text = ""
-    overview_file = shared.get("overview_file") or "README.md"
-    if overview_file:
-        overview_text = _read_text(os.path.join(root, overview_file))
-    out = {
+    outs = {}
+    for src in ("github", "dockerhub"):
+        block = dict(data.get(src) or {})
+        for key in ("description", "homepage", "topics", "categories"):
+            val = block.get(key)
+            if val is None or val == "" or val == []:
+                val = shared.get(key)
+            block[key] = list(val) if key in ("topics", "categories") else (val or "")
+        ofile = block.get("overview_file") or shared.get("overview_file") or "README.md"
+        block["overview_file"] = ofile
+        block["overview"] = _read_text(os.path.join(root, ofile))
+        outs[src] = block
+    return {
         "name": shared.get("name") or "",
         "description": shared.get("description") or "",
         "homepage": shared.get("homepage") or "",
-        "topics": list(shared.get("topics") or []),
-        "overview": overview_text,
-        "github": dict(data.get("github") or {}),
-        "dockerhub": dict(data.get("dockerhub") or {}),
+        "topics": outs["github"]["topics"],
+        "categories": outs["dockerhub"]["categories"],
+        "overview": outs["dockerhub"]["overview"],
+        "github": outs["github"],
+        "dockerhub": outs["dockerhub"],
     }
-    return out
 
 
 def validate_manifest(resolved):
     errors = []
-    desc = resolved.get("description") or ""
-    if len(desc.encode("utf-8")) > DH_DESC_MAX_BYTES:
-        errors.append("description is " + str(len(desc.encode("utf-8"))) + " bytes, DH max is " + str(DH_DESC_MAX_BYTES))
-    if len(desc) > GH_DESC_MAX_CHARS:
-        errors.append("description is " + str(len(desc)) + " chars, GH max is " + str(GH_DESC_MAX_CHARS))
-    topics = resolved.get("topics") or []
+    gh = resolved.get("github") or {}
+    dh = resolved.get("dockerhub") or {}
+    gh_desc = gh.get("description") or ""
+    if len(gh_desc) > GH_DESC_MAX_CHARS:
+        errors.append("github.description is " + str(len(gh_desc)) + " chars, GH max is " + str(GH_DESC_MAX_CHARS))
+    dh_desc = dh.get("description") or ""
+    if len(dh_desc.encode("utf-8")) > DH_DESC_MAX_BYTES:
+        errors.append("dockerhub.description is " + str(len(dh_desc.encode("utf-8"))) + " bytes, DH max is " + str(DH_DESC_MAX_BYTES))
+    topics = gh.get("topics") or []
     if len(topics) > GH_TOPICS_MAX:
-        errors.append("topics count is " + str(len(topics)) + ", GH max is " + str(GH_TOPICS_MAX))
-    overview = resolved.get("overview") or ""
-    if len(overview.encode("utf-8")) > OVERVIEW_MAX_BYTES:
-        errors.append("overview is " + str(len(overview.encode("utf-8"))) + " bytes, max is " + str(OVERVIEW_MAX_BYTES))
+        errors.append("github.topics count is " + str(len(topics)) + ", GH max is " + str(GH_TOPICS_MAX))
+    for src, block in (("github", gh), ("dockerhub", dh)):
+        overview = block.get("overview") or ""
+        if len(overview.encode("utf-8")) > OVERVIEW_MAX_BYTES:
+            errors.append(src + ".overview is " + str(len(overview.encode("utf-8"))) + " bytes, max is " + str(OVERVIEW_MAX_BYTES))
+        if not overview:
+            errors.append(src + ".overview is empty, check overview_file")
+    known = {"networking", "security", "languages-and-frameworks", "integration-and-delivery", "message-queues", "api-management", "internet-of-things", "machine-learning-and-ai", "developer-tools", "data-science", "web-servers", "operating-systems", "content-management-system", "databases-and-storage", "monitoring-and-observability", "web-analytics"}
+    cats = dh.get("categories") or []
+    if len(cats) > 3:
+        errors.append("dockerhub.categories count is " + str(len(cats)) + ", DH max is 3")
+    for c in cats:
+        if c not in known:
+            errors.append("unknown DH category slug: " + str(c))
     if not resolved.get("name"):
         errors.append("shared.name is empty")
-    if not overview:
-        errors.append("overview is empty, check shared.overview_file")
     return errors
 
 class LlmBlocked(Exception):

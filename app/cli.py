@@ -37,8 +37,12 @@ MONTHS = {
     "nov": 11, "november": 11, "11": 11,
     "dec": 12, "december": 12, "12": 12,
 }
+from app import webcat
 
 def config_path():
+    env = os.environ.get("DHGH_MGR_CONFIG")
+    if env:
+        return env
     return CONFIG_PATH if os.path.exists(CONFIG_PATH) else LOCAL_CONFIG_PATH
 
 def load_config():
@@ -149,7 +153,7 @@ def mask_token(token):
     return "token present, length=" + str(len(t))
 
 def cmd_account_list(args, cfg):
-    print("dhgh-mgr 1.2.0 - ACCOUNT LIST")
+    print("dhgh-mgr 1.2.1 - ACCOUNT LIST")
     has_block = bool(cfg.get("accounts"))
     print("accounts block: " + ("yes" if has_block else "no (using legacy single account)"))
     for kind in ("github", "dockerhub"):
@@ -192,7 +196,7 @@ def cmd_account_add(args, cfg):
     if not found:
         cfg["accounts"][kind].append({"name": name, "token": token})
     save_config(cfg)
-    print("dhgh-mgr 1.2.0 - ACCOUNT ADD")
+    print("dhgh-mgr 1.2.1 - ACCOUNT ADD")
     print(("Updated" if found else "Added") + " account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("Token saved to config.yaml, value hidden. " + mask_token(token))
     print("DONE - account add OK")
@@ -214,7 +218,7 @@ def cmd_account_remove(args, cfg):
         print("ERROR: account not found in accounts block: " + name)
         return 1
     save_config(cfg)
-    print("dhgh-mgr 1.2.0 - ACCOUNT REMOVE")
+    print("dhgh-mgr 1.2.1 - ACCOUNT REMOVE")
     print("Removed account: " + name + " source=" + ("GH" if kind == "github" else "DH"))
     print("DONE - account remove OK")
     return 0
@@ -223,7 +227,7 @@ def cmd_account_remove(args, cfg):
 def cmd_health(args, cfg):
     # Health check: config + token presence + output writable + GH/DH API reachable.
     # Never prints token values. Shows length only.
-    print("dhgh-mgr 1.2.0 - HEALTH")
+    print("dhgh-mgr 1.2.1 - HEALTH")
     ok = True
     # Check 1: config file exists
     cfg_path = config_path()
@@ -281,7 +285,7 @@ def cmd_list(args, cfg):
     list_label = str(getattr(args, "label", "") or "").lower().strip()
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     account_filter = getattr(args, "account", None)
-    print("dhgh-mgr 1.2.0 - LIST")
+    print("dhgh-mgr 1.2.1 - LIST")
     print("source: " + src + " account=" + str(account_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     if src in ("GH", "all"):
         for acc in get_accounts(cfg, "github"):
@@ -409,7 +413,7 @@ def cmd_fetch(args, cfg):
     tz_offset = parse_tz(getattr(args, "tz", "+8"))
     repo_filter = getattr(args, "repo", None)
     account_filter = getattr(args, "account", None)
-    print("dhgh-mgr 1.2.0 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
+    print("dhgh-mgr 1.2.1 - FETCH source=" + src + " month=" + str(month or "") + " year=" + str(year or "") + " repo=" + str(repo_filter or "") + " tz=UTC" + ("+" if tz_offset >= 0 else "") + str(tz_offset))
     items = collect_all(cfg, source=src, month=month, year=year, tz_offset=tz_offset, repo_filter=repo_filter, account_filter=account_filter)
     label = getattr(args, "label", None)
     search = getattr(args, "search", None)
@@ -424,7 +428,7 @@ def cmd_fetch(args, cfg):
 
 def cmd_status_list(args, cfg):
     data = status_store.load_status(cfg)
-    print("dhgh-mgr 1.2.0 - STATUS LIST")
+    print("dhgh-mgr 1.2.1 - STATUS LIST")
     if not data:
         print("No status entries yet. New groups default to planned.")
     for k in sorted(data.keys()):
@@ -449,7 +453,7 @@ def cmd_status_set(args, cfg):
     if err:
         print(err)
         return 1
-    print("dhgh-mgr 1.2.0 - STATUS SET")
+    print("dhgh-mgr 1.2.1 - STATUS SET")
     print("repo=" + repo + " title=" + title + " status=" + st.lower().strip())
     print("Saved: " + str(path))
     print("DONE - status set OK")
@@ -485,8 +489,8 @@ def cmd_manifest_push(args, cfg):
     import os, json, urllib.request, urllib.error
     fpath = getattr(args, "file", "") or "docs/frontpage.json"
     if not os.path.isabs(fpath):
-        fpath = os.path.join(os.getcwd(), fpath)
-    fpath = os.path.abspath(fpath)
+        fpath = os.path.join(os.environ.get("PWD") or os.getcwd(), fpath)
+    fpath = os.path.normpath(fpath)
     # Project root follows the manifest, not cwd, so any Lazy Collections
     # project can be pushed from anywhere: docs/frontpage.json -> project root.
     parent = os.path.dirname(fpath)
@@ -514,10 +518,15 @@ def cmd_manifest_push(args, cfg):
     errs = manifest.validate_manifest(res)
     print("dhgh-mgr - MANIFEST PUSH source=" + src + " dry_run=" + str(dry))
     print("Name: " + res.get("name"))
-    print("Description: " + res.get("description"))
-    print("Homepage: " + res.get("homepage"))
-    print("Topics: " + ", ".join(res.get("topics") or []))
-    print("Overview bytes: " + str(len((res.get("overview") or "").encode("utf-8"))) + " max 25000")
+    gh_res = res.get("github") or {}
+    dh_res = res.get("dockerhub") or {}
+    print("GH description: " + str(gh_res.get("description")))
+    print("GH homepage: " + str(gh_res.get("homepage")))
+    print("GH topics: " + ", ".join(gh_res.get("topics") or []))
+    print("GH overview: " + str(gh_res.get("overview_file")) + " " + str(len((gh_res.get("overview") or "").encode("utf-8"))) + " bytes")
+    print("DH description: " + str(dh_res.get("description")))
+    print("DH categories: " + ", ".join(dh_res.get("categories") or []))
+    print("DH overview: " + str(dh_res.get("overview_file")) + " " + str(len((dh_res.get("overview") or "").encode("utf-8"))) + " bytes max 25000")
     if errs:
         print("VALIDATION FAILED:")
         for e in errs:
@@ -549,9 +558,9 @@ def cmd_manifest_push(args, cfg):
                 print("GH FAILED " + method + " " + str(e.code) + " " + e.read().decode()[:500])
                 return e.code, {}
         gh_cfg = res.get("github") or {}
-        s, out = gh_call("PATCH", base, {"description": res.get("description"), "homepage": res.get("homepage"), "has_issues": gh_cfg.get("has_issues", True), "has_projects": gh_cfg.get("has_projects", True), "has_wiki": gh_cfg.get("has_wiki", False), "has_discussions": gh_cfg.get("has_discussions", False), "has_downloads": gh_cfg.get("has_downloads", True)})
+        s, out = gh_call("PATCH", base, {"description": gh_cfg.get("description"), "homepage": gh_cfg.get("homepage"), "has_issues": gh_cfg.get("has_issues", True), "has_projects": gh_cfg.get("has_projects", True), "has_wiki": gh_cfg.get("has_wiki", False), "has_discussions": gh_cfg.get("has_discussions", False), "has_downloads": gh_cfg.get("has_downloads", True)})
         print("GH PATCH STATUS: " + str(s))
-        s2, out2 = gh_call("PUT", base + "/topics", {"names": res.get("topics") or []})
+        s2, out2 = gh_call("PUT", base + "/topics", {"names": gh_cfg.get("topics") or []})
         print("GH TOPICS STATUS: " + str(s2) + " " + str(out2.get("names")))
     if src in ("DH", "all"):
         dh_pick = pick_account("dockerhub", "dockerhub_username", "dockerhub")
@@ -566,10 +575,25 @@ def cmd_manifest_push(args, cfg):
         try:
             jwt = json.loads(urllib.request.urlopen(login_req, timeout=60).read())["token"]
             print("DH LOGIN OK")
-            body = json.dumps({"description": res.get("description"), "full_description": res.get("overview")}).encode()
+            cat_names = {"developer-tools": "Developer tools", "integration-and-delivery": "Integration & delivery", "api-management": "API management", "monitoring-and-observability": "Monitoring & observability", "security": "Security", "networking": "Networking", "languages-and-frameworks": "Languages & frameworks", "machine-learning-and-ai": "Machine learning & AI", "data-science": "Data science", "web-servers": "Web servers", "databases-and-storage": "Databases & storage", "message-queues": "Message queues", "internet-of-things": "Internet of things", "operating-systems": "Operating systems", "content-management-system": "Content management system", "web-analytics": "Web analytics"}
+            dh_cfg = res.get("dockerhub") or {}
+            cats = [{"name": cat_names.get(c, c), "slug": c} for c in (dh_cfg.get("categories") or [])]
+            body = json.dumps({"description": dh_cfg.get("description"), "full_description": dh_cfg.get("overview"), "categories": cats}).encode()
             req2 = urllib.request.Request("https://hub.docker.com/v2/repositories/" + dh_user + "/" + res.get("name") + "/", data=body, headers={"Content-Type": "application/json", "Authorization": "JWT " + jwt}, method="PATCH")
             r2 = urllib.request.urlopen(req2, timeout=60)
             print("DH PATCH STATUS: " + str(r2.status))
+            chk = json.loads(urllib.request.urlopen("https://hub.docker.com/v2/repositories/" + dh_user + "/" + res.get("name") + "/", timeout=60).read())
+            print("DH VERIFY description: " + str(chk.get("description")))
+            print("DH VERIFY categories: " + str([c.get("slug") for c in (chk.get("categories") or [])]))
+            want_cats = list(dh_cfg.get("categories") or [])
+            got_cats = [c.get("slug") for c in (chk.get("categories") or [])]
+            if want_cats and set(want_cats) != set(got_cats):
+                print("DH categories mismatch, fixing via web UI: want " + str(want_cats))
+                rc = webcat.set_categories(dh_user, res.get("name"), want_cats)
+                if rc != 0:
+                    print("FAILED - DH categories web fix failed")
+                    return rc
+            print("DH VERIFY overview bytes: " + str(len((chk.get("full_description") or "").encode("utf-8"))))
         except urllib.error.HTTPError as e:
             print("DH FAILED " + str(e.code) + " " + e.read().decode()[:500])
             return 1
@@ -577,7 +601,6 @@ def cmd_manifest_push(args, cfg):
             print("DH FAILED " + str(e)[:300])
             return 1
     print("DONE - manifest push OK")
-    print("NOTE - DH category still manual in DH web: Add a category -> Developer Tools, API cannot set it")
     return 0
 
 def main(argv=None):
@@ -651,6 +674,11 @@ def main(argv=None):
     p_delete.add_argument("--name", required=True, help="repo name, exact, no guessing")
     p_delete.add_argument("--source", "-s", default="all")
     p_delete.add_argument("--yes", action="store_true", help="really delete, cannot be undone")
+    p_weblogin = sub.add_parser("web-login", help="DH web login via Playwright, save session for categories")
+    p_weblogin.add_argument("--name", default=None, help="DH username, default config")
+    p_cats = sub.add_parser("categories", help="set DH categories via web UI, API cannot")
+    p_cats.add_argument("--repo", required=True, help="DH repo name")
+    p_cats.add_argument("--set", required=True, help="comma slugs, max 3")
     args = parser.parse_args(argv)
     cfg = load_config()
     if args.command == "manifest":
@@ -684,6 +712,10 @@ def main(argv=None):
         return upload_mod.cmd_register(args, cfg, getattr(args, "root", None) or os.getcwd())
     if args.command == "delete":
         return upload_mod.cmd_delete(args, cfg, os.getcwd())
+    if args.command == "web-login":
+        return webcat.cmd_web_login(args, cfg)
+    if args.command == "categories":
+        return webcat.cmd_categories(args, cfg)
     if args.command == "account":
         if args.account_command == "list":
             return cmd_account_list(args, cfg)

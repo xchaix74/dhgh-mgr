@@ -5,3 +5,6 @@ __pycache__/
 *.bak.*
 app/*.bak.*
 docs/*.bak.*
+*.zip
+*.bak-*
+scripts/*.bak-*

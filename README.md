@@ -115,8 +115,8 @@ dev.sh does: capture old image, build, prune dangling plus builder, test list pl
 
 ## Docker Hub
 
-Image: xchaix74/dhgh-mgr:1.2.0 and xchaix74/dhgh-mgr:latest
-docker pull xchaix74/dhgh-mgr:1.2.0
+Image: xchaix74/dhgh-mgr:1.2.1 and xchaix74/dhgh-mgr:latest
+docker pull xchaix74/dhgh-mgr:1.2.1
 
 ## Docs
 

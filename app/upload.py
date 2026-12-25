@@ -6,6 +6,7 @@
 # It does NOT push frontpage. Frontpage is manifest push, separate command.
 
 import subprocess
+import re
 
 def _run(cmd, dry):
     # Print command, run it, return exit code. Dry run prints only.
@@ -64,9 +65,20 @@ def cmd_upload(args, cfg, root):
     repo = _git_remote_name(root)
     if not repo:
         repo = "dhgh-mgr"
-    print("dhgh-mgr 1.2.0 - UPLOAD source=" + src + " dry_run=" + str(dry))
+    ver = ""
+    try:
+        for line in open(root + "/Dockerfile", encoding="utf-8"):
+            m = re.search(r'(?:^|\s)(?:org\.opencontainers\.image\.)?version="([^"]+)"', line)
+            if m:
+                ver = m.group(1)
+    except OSError:
+        ver = ""
+    if not ver:
+        print("ERROR: LABEL version not found in Dockerfile")
+        return 1
+    print(repo + " " + ver + " - UPLOAD source=" + src + " dry_run=" + str(dry))
     print("GH repo: " + gh_user + "/" + repo)
-    print("DH image: " + dh_user + "/" + repo + ":1.2.0 + :latest")
+    print("DH image: " + dh_user + "/" + repo + ":" + ver + " + :latest")
     if dry:
         print("DRY RUN - nothing sent to GH or DH")
     # Step 1 - GH code push.
@@ -88,7 +100,7 @@ def cmd_upload(args, cfg, root):
         if not dh_user:
             print("ERROR: user.dockerhub_username empty in config.yaml")
             return 1
-        img_ver = dh_user + "/" + repo + ":1.2.0"
+        img_ver = dh_user + "/" + repo + ":" + ver
         img_latest = dh_user + "/" + repo + ":latest"
         if not dry:
             if not _image_exists(img_ver):
@@ -101,7 +113,7 @@ def cmd_upload(args, cfg, root):
                 return 1
         rc = _run(["docker", "push", img_ver], dry)
         if rc != 0:
-            print("FAILED - DH push 1.2.0 failed")
+            print("FAILED - DH push " + ver + " failed")
             return 1
         rc = _run(["docker", "push", img_latest], dry)
         if rc != 0:

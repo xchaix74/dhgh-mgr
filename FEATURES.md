@@ -166,3 +166,9 @@ had to be created by hand in the web UI.
 - Write token separate from the current read token.
 - --dry-run first, show plan, write nothing.
 - Validate before, verify after, report exit code.
+
+## AI assisted (25/12/2026)
+- All node1 apps may use local Ollama AI. Model chosen by task weight.
+- Fallback models are mandatory: primary, then smaller local, then freellmapi for a bigger brain.
+- After use, offload immediately. Never leave a model loaded.
+- Notifications via /usr/local/bin individual tools (tg-notify, wa-notify, signal-notify, email-notify). Notihub unified not operating yet.

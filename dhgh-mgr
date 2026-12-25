@@ -6,16 +6,21 @@ if [ "$1" = "--help" ] || [ "$1" = "-h" ] || [ "$1" = "help" ]; then
   echo "  ./dhgh-mgr delete --name NAME [--source gh|dh|all] [--yes]"
   echo "  ./dhgh-mgr manifest push [--source all] [--file docs/frontpage.json] [--dry-run]"
   echo "  ./dhgh-mgr upload [--source all] [--dry-run]"
+  echo "  ./dhgh-mgr web-login"
+  echo "  ./dhgh-mgr categories --repo NAME --set slug1,slug2"
   echo "  ./dhgh-mgr list|fetch|report|health|status|account ..."
   exit 0
 fi
 
-# manifest branch - pass through to cli, do not fall back to fetch
+# host branches - cli code from script dir, cwd stays caller project
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
+export DHGH_MGR_CONFIG="$SCRIPT_DIR/config.yaml"
 if [ "$1" = "manifest" ]; then
   exec python3 -m app.cli "$@"
 fi
 # upload branch - run on HOST, not inside Docker. Host has git + docker.
-if [ "$1" = "upload" ] || [ "$1" = "register" ] || [ "$1" = "delete" ]; then
+if [ "$1" = "upload" ] || [ "$1" = "register" ] || [ "$1" = "delete" ] || [ "$1" = "web-login" ] || [ "$1" = "categories" ]; then
   exec python3 -m app.cli "$@"
 fi
 # dhgh-mgr - short wrapper for dhgh-mgr
@@ -24,15 +29,15 @@ mkdir -p "$ROOT/output"
 # Account commands need write access to config.yaml, so they use rw mount.
 # list / fetch / report keep ro mount, they never write config.yaml.
 if [ "$1" = "health" ] || [ "$1" = "status" ]; then
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.2.0 "$@"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.2.1 "$@"
   exit $?
 fi
 if [ "$1" = "account" ]; then
   if [ "$2" = "add" ]; then
     # -i -t so getpass prompt works when --token is omitted
-    docker run --rm -it -v "$ROOT/config.yaml:/app/config.yaml" dhgh-mgr:1.2.0 "$@"
+    docker run --rm -it -v "$ROOT/config.yaml:/app/config.yaml" dhgh-mgr:1.2.1 "$@"
   else
-    docker run --rm -v "$ROOT/config.yaml:/app/config.yaml" dhgh-mgr:1.2.0 "$@"
+    docker run --rm -v "$ROOT/config.yaml:/app/config.yaml" dhgh-mgr:1.2.1 "$@"
   fi
   exit $?
 fi
@@ -62,10 +67,10 @@ while [ $# -gt 0 ]; do
 done
 echo "dhgh-mgr: cmd=$CMD source=$SOURCE month=$MONTH year=$YEAR repo=$REPO account=$ACCOUNT label=$LABEL search=$SEARCH tz=$TZ"
 if [ "$CMD" = "list" ]; then
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" dhgh-mgr:1.2.0 list -s "$SOURCE" --tz "$TZ" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" dhgh-mgr:1.2.1 list -s "$SOURCE" --tz "$TZ" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
 elif [ "$CMD" = "report" ]; then
   # report parser has NO --label / --search. Do NOT pass them, CLI would error. See BUG-07 note.
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.2.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.2.1 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT"
 else
-  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.2.0 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
+  docker run --rm -v "$ROOT/config.yaml:/app/config.yaml:ro" -v "$ROOT/output:/app/output" dhgh-mgr:1.2.1 "$CMD" -s "$SOURCE" -m "$MONTH" -y "$YEAR" --tz "$TZ" -r "$REPO" -a "$ACCOUNT" --label "$LABEL" --search "$SEARCH"
 fi
